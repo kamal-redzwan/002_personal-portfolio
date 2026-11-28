@@ -1,0 +1,121 @@
+<div class='flickering-grid' aria-hidden='true'>
+  <canvas id='flickering-grid-canvas'></canvas>
+</div>
+
+<style>
+  .flickering-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+    mask-image: linear-gradient(to bottom, black, transparent);
+  }
+
+  #flickering-grid-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  // Port of Magic UI's FlickeringGrid (squareSize 2, gridGap 2)
+  const SQUARE_SIZE = 2;
+  const GRID_GAP = 2;
+  const FLICKER_CHANCE = 0.3;
+  const MAX_OPACITY = 0.3;
+  const COLOR = '242, 242, 242';
+
+  const canvas = document.getElementById(
+    'flickering-grid-canvas'
+  ) as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx) {
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    let cols = 0;
+    let rows = 0;
+    let squares = new Float32Array(0);
+    let dpr = 1;
+    let rafId = 0;
+    let lastTime = 0;
+    let visible = true;
+
+    const setup = () => {
+      const parent = canvas.parentElement as HTMLElement;
+      const width = parent.clientWidth;
+      const height = parent.clientHeight;
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      cols = Math.ceil(width / (SQUARE_SIZE + GRID_GAP));
+      rows = Math.ceil(height / (SQUARE_SIZE + GRID_GAP));
+      squares = new Float32Array(cols * rows);
+      for (let i = 0; i < squares.length; i++) {
+        squares[i] = Math.random() * MAX_OPACITY;
+      }
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          ctx.fillStyle = `rgba(${COLOR}, ${squares[i * rows + j]})`;
+          ctx.fillRect(
+            i * (SQUARE_SIZE + GRID_GAP) * dpr,
+            j * (SQUARE_SIZE + GRID_GAP) * dpr,
+            SQUARE_SIZE * dpr,
+            SQUARE_SIZE * dpr
+          );
+        }
+      }
+    };
+
+    const update = (deltaTime: number) => {
+      for (let i = 0; i < squares.length; i++) {
+        if (Math.random() < FLICKER_CHANCE * deltaTime) {
+          squares[i] = Math.random() * MAX_OPACITY;
+        }
+      }
+    };
+
+    const animate = (time: number) => {
+      if (!visible) return;
+      const deltaTime = (time - lastTime) / 1000;
+      lastTime = time;
+      update(deltaTime);
+      draw();
+      rafId = requestAnimationFrame(animate);
+    };
+
+    setup();
+    draw();
+
+    if (!reduceMotion) {
+      rafId = requestAnimationFrame(animate);
+    }
+
+    new ResizeObserver(() => {
+      setup();
+      draw();
+    }).observe(canvas.parentElement as HTMLElement);
+
+    // pause when the tab is hidden
+    document.addEventListener('visibilitychange', () => {
+      visible = !document.hidden;
+      if (visible && !reduceMotion) {
+        lastTime = performance.now();
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(animate);
+      }
+    });
+  }
+</script>

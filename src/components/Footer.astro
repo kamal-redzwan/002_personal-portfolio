@@ -1,18 +1,14 @@
 ---
-import Social from './Social.astro';
-import socialData from '../data/socials.json';
+import Social from "./Social.astro";
+import socialData from "../data/socials.json";
 ---
 
 <footer>
-  <div>
-    <p>Email: hey at this domain</p>
-  </div>
-  <div class='socials'>
-    {
-      socialData.map((data) => {
-        return <Social platform={data.platform} username={data.userName} />;
-      })
-    }
+  <div><!-- <p>Email: hey at this domain</p> --></div>
+  <div class="socials">
+    {socialData.map((data) => {
+      return <Social platform={data.platform} username={data.userName} />;
+    })}
   </div>
 </footer>
 

@@ -1,37 +1,37 @@
 ---
 title: 'The Reason Why I Got Into Tech'
 pubDate: 2024-10-13
-description: 'What spark my passion into technology'
+description: 'What sparked my passion for technology'
 author: 'Kamal Redzwan'
 tags: ['astro', 'blogging', 'learning in public']
 ---
 
-Hey there, tech enthusiasts! Ever wonder what drives someone to dive headfirst into the world of technology? Well, grab a seat, and let me spill the beans on my journey. Trust me, it's been quite the ride!
+People sometimes ask me why I ended up in tech. The honest answer starts with a broken computer and an 8-year-old who should have known better.
 
 ## Curiosity: My Childhood Companion
 
-You know how they say curiosity killed the cat? Well, in my case, it birthed a tech lover! Picture this: I'm 8 years old, and my dad brings home our very first family desktop. Where does he put it? Right in my room. Big mistake, Dad! (Or was it?)
+When I was 8, my dad brought home our first family desktop and put it in my room. Big mistake, Dad. (Or maybe not.)
 
-One day, overcome by curiosity, I decided to play doctor with our poor, unsuspecting computer. I took it apart, piece by piece, determined to understand its innards. Putting it back together? Now that was the real challenge!
+One day I got curious about what was inside, so I took it apart, piece by piece. Putting it back together was the hard part.
 
-Imagine the panic when I hit the power button and... nothing. My heart raced as I frantically tried to figure out why it wouldn't turn on. It was my first taste of real-world problem-solving, fueled by the fear of my dad's wrath. When that PC finally booted up again? Pure. Ecstasy. I was hooked!
+When I pressed the power button, nothing happened. My heart was pounding. I spent that whole afternoon trying to work out what I'd done wrong, and I was mostly scared of what my dad would say. Then the PC booted again. I can't describe how good that felt. I was hooked.
 
 ## Gaming: The Gateway Drug
 
-As I grew older, my love for computers only escalate. Boredom? Install a new game! Lonely? Connect PCs with the neighbor kid and lose ourselves in Diablo. Sometimes, this meant bringing enormous PC towers and huge monitors to each other's houses. Talk about a workout!
+As I got older, computers took up more of my time. Bored? Install a new game. Want company? Hook our PCs up to the neighbor kid's and play Diablo for hours. That sometimes meant carrying a huge PC tower and a heavy monitor to each other's houses. Great workout.
 
 ## From Hobby to Passion
 
-Computers were my constant companions. I'd spend hours surfing the web, learning how these magical machines worked. When it came time to choose subjects for my major exams in high school, IT and science stream were no-brainers for me.
+I spent hours online, reading about how these machines actually worked. When it was time to pick subjects for my high school major exams, IT and the science stream were easy choices.
 
 ## A Detour That Led Me Back
 
-Life took an interesting turn in college. I dabbled in photography, graphic design, and illustration. But when financial troubles hit, I had to drop out and dive into the working world as a graphic designer.
+College took me somewhere else. I tried photography, graphic design, and illustration. Then money got tight, and I dropped out to work as a graphic designer.
 
-Plot twist: My old boss asked me to create a website for his printing company. Suddenly, I found myself diving headfirst back into tech. WordPress, PHP, CSS, HTML – I was like a kid in a candy store, eager to learn it all!
+A while later, my old boss asked me to build a website for his printing company. That pulled me straight back in. WordPress, PHP, CSS, HTML: I wanted to learn all of it.
 
 ## The Big Picture
 
-Looking back, it all makes sense. Technology just clicks with me. It's like speaking a language I was born to understand. As we've entered the Information Age, my curiosity has only grown deeper. Every new problem is a puzzle waiting to be solved, and I'm all here for it!
+Looking back, it makes sense. Technology has always felt like a language I already half-knew. My curiosity has only grown since then, and I still like a good problem to chew on.
 
-That's my tech story – how I got here and why it means the world to me. It's been my anchor when I felt lost and my driving force when I stumbled. Cheesy? Maybe. But hey, it's my truth, and I'm sticking to it!
+That's my story, and it matters a lot to me. Tech kept me steady when I felt lost and gave me something to push toward when I stumbled. A bit cheesy, maybe. It's also true.

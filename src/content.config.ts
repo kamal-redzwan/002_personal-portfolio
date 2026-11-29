@@ -15,7 +15,25 @@ const postsCollection = defineCollection({
   }),
 });
 
+// Case studies shown in the Projects section
+const projectsCollection = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+  schema: z.object({
+    number: z.string(),
+    title: z.string(),
+    summary: z.string(),
+    url: z.string().url(),
+    year: z.number(),
+    role: z.string(),
+    tags: z.array(z.string()),
+    cover: z.string(),
+    coverAlt: z.string(),
+    order: z.number().default(0),
+  }),
+});
+
 // Export a single `collections` object to register your collection(s)
 export const collections = {
   postsCollection,
+  projectsCollection,
 };

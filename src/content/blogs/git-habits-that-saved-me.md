@@ -6,7 +6,7 @@ author: 'Kamal Redzwan'
 tags: ['git', 'learning in public']
 ---
 
-For a long time, my version control was a folder full of files named `final`, `final-2`, and `final-really-this-one`. Git fixed that. Here are the habits that made it useful for me, not just something I tolerated.
+For a long time, my version control was a folder full of files named `final`, `final-2`, and `final-really-this-one`. Git fixed that. These are the habits that made Git click for me.
 
 ## Commit small, commit often
 

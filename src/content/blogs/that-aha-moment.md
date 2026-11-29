@@ -14,7 +14,7 @@ I was building what looked like another signup form: name, email, password. I'd 
 
 It was an ordinary Tuesday afternoon, and I was building a form, again. Maybe it was the extra coffee, or maybe I was just tired of not understanding what I was doing. Either way, I didn't go looking for a solution online. I decided to work it out myself.
 
-Form validation is about more than checking for an @ symbol or a strong password. It's a conversation with the person using your form. Once I saw that, an error message stopped being red text and became a way of helping someone through the process.
+Form validation is a conversation with the person filling out your form. An error message helps someone finish what they started instead of just flashing red text at them.
 
 ## The Breakthrough
 

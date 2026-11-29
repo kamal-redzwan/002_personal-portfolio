@@ -1,21 +1,26 @@
 ---
-import ProjectCard from '../components/ProjectCard.astro';
-import projectData from '../data/projects.json';
+import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+const projects = (await getCollection('projectsCollection')).sort(
+  (a, b) => a.data.order - b.data.order
+);
 ---
 
-<section>
+<section id='projects'>
   <h2>Projects</h2>
-  <div>
+  <div class='grid'>
     {
-      projectData.map((project) => {
-        return (
-          <ProjectCard
-            projectNumber={project.projectNumber}
-            projectName={project.projectName}
-            description={project.description}
-          />
-        );
-      })
+      projects.map((project) => (
+        <ProjectCard
+          slug={project.id}
+          projectNumber={project.data.number}
+          projectName={project.data.title}
+          description={project.data.summary}
+          cover={project.data.cover}
+          coverAlt={project.data.coverAlt}
+        />
+      ))
     }
   </div>
 </section>
@@ -27,7 +32,7 @@ import projectData from '../data/projects.json';
     padding-bottom: 1rem;
   }
 
-  div {
+  .grid {
     display: grid;
     grid-template-columns: 1fr;
     column-gap: 2.5rem;
@@ -35,13 +40,13 @@ import projectData from '../data/projects.json';
   }
 
   @media (min-width: 768px) {
-    div {
+    .grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (min-width: 1024px) {
-    div {
+    .grid {
       grid-template-columns: repeat(3, 1fr);
     }
   }

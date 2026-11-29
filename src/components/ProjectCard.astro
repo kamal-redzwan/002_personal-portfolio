@@ -1,21 +1,81 @@
 ---
-const { projectNumber, projectName, description } = Astro.props;
+const { slug, projectNumber, projectName, description, cover, coverAlt } =
+  Astro.props;
 ---
 
-<div>
-  <div>
-    <a href='#'>
-      <h3 class='txt-link'>{projectNumber}</h3>
-    </a>
-    <h4>{projectName}</h4>
-    <p>{description}</p>
-  </div>
-</div>
+<a class='card' href={`/projects/${slug}`}>
+  {cover && <img class='cover' src={cover} alt={coverAlt ?? ''} loading='lazy' />}
+  {
+    cover && (
+      <span class='preview' aria-hidden='true'>
+        <img src={cover} alt='' loading='lazy' />
+      </span>
+    )
+  }
+  <h3>{projectNumber}</h3>
+  <h4 class='txt-link'>{projectName}</h4>
+  <p>{description}</p>
+</a>
 
 <style>
-  a {
-    margin-top: 1rem;
+  .card {
+    display: block;
     text-decoration: none;
+    color: inherit;
+  }
+
+  .cover {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+  }
+
+  /* hover preview only exists on desktop with a real pointer */
+  .preview {
+    display: none;
+  }
+
+  @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+    .cover {
+      display: none;
+    }
+
+    .preview {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 320px;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0);
+      transition: opacity 0.2s ease;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .preview img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .card.is-hovering .preview {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .preview {
+      transition: none;
+    }
   }
 
   h3 {
@@ -33,3 +93,36 @@ const { projectNumber, projectName, description } = Astro.props;
     opacity: 60%;
   }
 </style>
+
+<script>
+  const desktop = window.matchMedia(
+    '(min-width: 768px) and (hover: hover) and (pointer: fine)'
+  );
+  const OFFSET = 20;
+
+  document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+    const preview = card.querySelector<HTMLElement>('.preview');
+    if (!preview) return;
+
+    const move = (e: PointerEvent) => {
+      if (!desktop.matches) return;
+      const w = preview.offsetWidth;
+      const h = preview.offsetHeight;
+      // keep the preview inside the viewport; flip to the left/top near edges
+      let x = e.clientX + OFFSET;
+      let y = e.clientY + OFFSET;
+      if (x + w > window.innerWidth - 8) x = e.clientX - w - OFFSET;
+      if (y + h > window.innerHeight - 8) y = e.clientY - h - OFFSET;
+      preview.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+
+    card.addEventListener('pointerenter', (e) => {
+      move(e);
+      card.classList.add('is-hovering');
+    });
+    card.addEventListener('pointermove', move);
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-hovering');
+    });
+  });
+</script>

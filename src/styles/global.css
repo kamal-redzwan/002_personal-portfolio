@@ -163,6 +163,41 @@ main {
   padding: var(--page-padding-top) 1rem 60px;
 }
 
+/* ---- Letter wave (structure added by src/scripts/letter-wave.ts) ---- */
+.has-letter-wave {
+  position: relative;
+  overflow: hidden;
+}
+
+.letter-wave-clone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.3em);
+  padding-left: inherit;
+  text-align: inherit;
+  pointer-events: none;
+}
+
+.wave-letter {
+  display: inline-block;
+  /* taller box so a 100% drop clears the line plus the clone's gap */
+  padding-top: 0.3em;
+  margin-top: -0.3em;
+}
+
+/* desktop-only; neutralise it if the window shrinks after load */
+@media (max-width: 760px) {
+  .letter-wave-clone {
+    display: none;
+  }
+
+  .has-letter-wave {
+    position: static;
+    overflow: visible;
+  }
+}
+
 .txt-link {
   text-decoration: underline;
   text-decoration-color: var(--txt-clr-dim);

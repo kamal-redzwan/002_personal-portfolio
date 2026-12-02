@@ -143,38 +143,19 @@ const splitLines = lines.map((text) => ({
     }
   }
 
-  /* ---- Letter wave (structure added by the script) ---- */
-  :global(.has-letter-wave) {
-    position: relative;
-    overflow: hidden;
+  /* ---- Letter wave (shared styles in global.css) ---- */
+  .about-line:global(.has-letter-wave) {
     padding-bottom: 0.12em;
     margin-bottom: -0.12em;
   }
 
-  :global(.letter-wave-clone) {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(100% + 0.3em);
-    padding-left: inherit;
-    text-align: inherit;
-    pointer-events: none;
-  }
-
-  :global(.letter-wave-clone .word-mask) {
+  .about-line :global(.letter-wave-clone .word-mask) {
     overflow: visible;
   }
 
-  :global(.letter-wave-clone .word) {
+  .about-line :global(.letter-wave-clone .word) {
     transform: none !important;
     transition: none !important;
-  }
-
-  :global(.wave-letter) {
-    display: inline-block;
-    /* taller box so a 100% drop clears the line plus the clone's gap */
-    padding-top: 0.3em;
-    margin-top: -0.3em;
   }
 
   @media (max-width: 760px) {
@@ -189,16 +170,6 @@ const splitLines = lines.map((text) => ({
       white-space: normal;
     }
 
-    /* wave is desktop-only; neutralise it if the window shrinks after load */
-    :global(.letter-wave-clone) {
-      display: none;
-    }
-
-    :global(.has-letter-wave) {
-      position: static;
-      overflow: visible;
-    }
-
     .about-detail {
       grid-template-columns: 1fr;
     }
@@ -210,6 +181,8 @@ const splitLines = lines.map((text) => ({
 </style>
 
 <script>
+  import { letterWave } from '../scripts/letter-wave';
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---- Word reveal on scroll ----
@@ -232,61 +205,7 @@ const splitLines = lines.map((text) => ({
   }
 
   // ---- Letter wave on hover ----
-  const waveQuery = window.matchMedia(
-    '(hover: hover) and (pointer: fine) and (min-width: 761px)'
-  );
-  const canWave = waveQuery.matches;
-
-  const WAVE = {
-    duration: 600,
-    stagger: 23,
-    // close to GSAP back.out(2): a quick drop with a small settle
-    easing: 'cubic-bezier(0.18, 0.89, 0.32, 1.4)',
-  };
-
-  if (canWave && !reduceMotion.matches) {
-    document.querySelectorAll<HTMLElement>('[data-letter-wave]').forEach((line) => {
-      line.querySelectorAll<HTMLElement>('.word').forEach((word) => {
-        word.innerHTML = [...(word.textContent ?? '')]
-          .map((ch) => `<span class="wave-letter">${ch}</span>`)
-          .join('');
-      });
-
-      const clone = line.cloneNode(true) as HTMLElement;
-      clone.removeAttribute('data-letter-wave');
-      clone.className = 'letter-wave-clone';
-      line.prepend(clone);
-      line.classList.add('has-letter-wave');
-
-      const letters = [
-        ...line.querySelectorAll<HTMLElement>(':scope > .word-mask .wave-letter'),
-      ];
-      const cloneLetters = [...clone.querySelectorAll<HTMLElement>('.wave-letter')];
-      let running = false;
-
-      line.addEventListener('mouseover', (event) => {
-        if (running || !waveQuery.matches) return;
-        const from = letters.indexOf(event.target as HTMLElement);
-        if (from === -1) return;
-        running = true;
-
-        const animations = [letters, cloneLetters].flatMap((set) =>
-          set.map((el, i) =>
-            el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], {
-              duration: WAVE.duration,
-              delay: Math.abs(i - from) * WAVE.stagger,
-              easing: WAVE.easing,
-              fill: 'forwards',
-            })
-          )
-        );
-
-        Promise.all(animations.map((a) => a.finished)).then(() => {
-          // the clone now sits exactly where the original was: swap back instantly
-          animations.forEach((a) => a.cancel());
-          running = false;
-        });
-      });
-    });
-  }
+  document.querySelectorAll<HTMLElement>('[data-letter-wave]').forEach((line) => {
+    letterWave(line, { textSelector: '.word' });
+  });
 </script>

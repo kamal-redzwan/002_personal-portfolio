@@ -19,7 +19,7 @@ const letters = [...name];
       </span>
     </div>
 
-    <h1 id='hero-name' class='hero-name' aria-label={name}>
+    <h1 id='hero-name' class='hero-name' aria-label={name} data-hero-name>
       {
         letters.map((char, i) => (
           <span class='char' style={`--i: ${i}`} aria-hidden='true'>
@@ -101,6 +101,19 @@ const letters = [...name];
     display: inline-block;
   }
 
+  /* ---- Letter wave (shared styles in global.css) ---- */
+  .hero-name:global(.has-letter-wave) {
+    overflow: clip;
+  }
+
+  .hero-name :global(.letter-wave-clone) {
+    display: flex;
+  }
+
+  .hero-name :global(.letter-wave-clone .char) {
+    animation: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .char {
       animation: rise 1100ms var(--ease-out) both;
@@ -135,6 +148,14 @@ const letters = [...name];
 </style>
 
 <script>
+  import { letterWave } from '../scripts/letter-wave';
+
+  const heroName = document.querySelector<HTMLElement>('[data-hero-name]');
+  if (heroName) {
+    // wait out the entrance rise (120ms + 12 letters × 40ms + 1100ms)
+    letterWave(heroName, { textSelector: '.char', readyAfter: 1800 });
+  }
+
   const el = document.querySelector<HTMLTimeElement>('[data-clock]');
 
   if (el) {

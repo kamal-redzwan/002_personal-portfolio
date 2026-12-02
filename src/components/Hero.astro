@@ -1,0 +1,155 @@
+---
+const name = 'Kamal Redzwan';
+const letters = [...name];
+---
+
+<section class='hero' aria-labelledby='hero-name'>
+  <div class='hero-copy'>
+    <p>
+      Company sites, portfolios, products, and redesigns for businesses in
+      Malaysia and beyond, designed and built in Ampang, Selangor.
+    </p>
+  </div>
+
+  <div class='hero-foot'>
+    <div class='hero-meta'>
+      <span>Web design studio</span>
+      <span class='hero-clock'>
+        Ampang, MY <time data-clock hidden></time>
+      </span>
+    </div>
+
+    <h1 id='hero-name' class='hero-name' aria-label={name}>
+      {
+        letters.map((char, i) => (
+          <span class='char' style={`--i: ${i}`} aria-hidden='true'>
+            {char === ' ' ? ' ' : char}
+          </span>
+        ))
+      }
+    </h1>
+  </div>
+</section>
+
+<style>
+  .hero {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4rem;
+    min-height: calc(100svh - var(--header-h));
+    padding: 0 var(--gutter);
+  }
+
+  .hero-copy {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+    padding-top: clamp(4rem, 17svh, 11rem);
+  }
+
+  .hero-copy p {
+    grid-column: 2;
+    max-width: 25em;
+    font-size: clamp(1.25rem, 1rem + 0.75vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .hero-clock time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * The name fills the content width exactly.
+   * 0.1461 = font-size / rendered text width for Host Grotesk 700
+   * at -0.04em tracking, so 100cqi (the hero's content box) maps to edge-to-edge type.
+   */
+  .hero-name {
+    --size: calc(100cqi * 0.1461);
+    display: flex;
+    font-size: var(--size);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+    margin-top: 0.12em;
+    /* sit the baseline near the viewport edge, as the reference does */
+    margin-bottom: -0.17em;
+    padding-bottom: 0.17em;
+  }
+
+  .char {
+    display: inline-block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .char {
+      animation: rise 1100ms var(--ease-out) both;
+      animation-delay: calc(120ms + var(--i) * 40ms);
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(105%);
+      }
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      gap: 3rem;
+    }
+
+    .hero-copy {
+      grid-template-columns: 1fr;
+      padding-top: clamp(3rem, 12svh, 6rem);
+    }
+
+    .hero-copy p {
+      grid-column: 1;
+    }
+
+    .hero-meta {
+      font-size: 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLTimeElement>('[data-clock]');
+
+  if (el) {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Asia/Kuala_Lumpur',
+    });
+
+    const tick = () => {
+      el.textContent = fmt.format(new Date());
+    };
+
+    tick();
+    el.hidden = false;
+    setInterval(tick, 15_000);
+  }
+</script>

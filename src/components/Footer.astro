@@ -43,10 +43,10 @@ const year = new Date().getFullYear();
     <div>
       <p class='f-label'>Contact</p>
       <ul role='list'>
-        <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+        <li><a href={`mailto:${EMAIL}`}>Email</a></li>
         <li>
           <a href={`https://wa.me/${WHATSAPP}`} target='_blank' rel='noopener'>
-            WhatsApp +60 17 668 5658
+            WhatsApp
           </a>
         </li>
       </ul>
@@ -81,6 +81,11 @@ const year = new Date().getFullYear();
 
   <div class='f-bottom'>
     <span>© {year} Kamal Redzwan</span>
+    <nav class='f-legal' aria-label='Legal'>
+      <a href='/privacy'>Privacy</a>
+      <a href='/terms'>Terms</a>
+      <a href='/refund-policy'>Refunds</a>
+    </nav>
     <a href='#' class='f-top-link'>Back to top ↑</a>
   </div>
 </footer>
@@ -211,6 +216,17 @@ const year = new Date().getFullYear();
     font-size: 0.75rem;
     letter-spacing: 0.03em;
     color: var(--ink-soft);
+  }
+
+  .f-legal {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 560px) {
+    .f-bottom {
+      flex-wrap: wrap;
+    }
   }
 
   @media (max-width: 900px) {

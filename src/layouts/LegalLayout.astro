@@ -1,0 +1,174 @@
+---
+/*
+ * Shared layout for the legal pages: title, last-updated date, a plain-words
+ * summary, a side list of the other legal pages, and a readable prose column.
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  updated: string;
+  summary: string;
+}
+
+const { title, updated, summary } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
+
+const pages = [
+  { label: 'Privacy policy', href: '/privacy' },
+  { label: 'Terms of service', href: '/terms' },
+  { label: 'Refund and cancellation', href: '/refund-policy' },
+];
+---
+
+<BaseLayout pageTitle={`${title} — Kamal Redzwan`}>
+  <article class='legal' slot='wide'>
+    <header class='l-head'>
+      <p class='l-eyebrow'>Legal</p>
+      <h1 class='l-title'>{title}</h1>
+      <p class='l-updated'>Last updated {updated}</p>
+    </header>
+
+    <div class='l-body'>
+      <aside class='l-side'>
+        <p class='l-eyebrow'>Policies</p>
+        <ul role='list'>
+          {
+            pages.map((p) => (
+              <li>
+                <a href={p.href} aria-current={path === p.href ? 'page' : undefined}>
+                  {p.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+
+      <div class='l-prose'>
+        <p class='l-summary'>{summary}</p>
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding: clamp(3rem, 7vw, 6rem) var(--gutter) clamp(5rem, 10vw, 8rem);
+  }
+
+  .l-head {
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .l-eyebrow,
+  .l-updated {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .l-title {
+    margin: 0.75rem 0 1rem;
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .l-body {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    column-gap: var(--gutter);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .l-side {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+  }
+
+  .l-side ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .l-side a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 200ms ease;
+  }
+
+  .l-side a:hover,
+  .l-side a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .l-side a[aria-current='page']::before {
+    content: '→ ';
+  }
+
+  .l-prose {
+    max-width: 42rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .l-summary {
+    padding: 1.25rem 1.5rem;
+    border-left: 2px solid var(--ink);
+    background: rgb(28 27 24 / 0.04);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .l-prose :global(h2) {
+    margin: 2.75rem 0 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .l-prose :global(p),
+  .l-prose :global(ul) {
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .l-prose :global(ul) {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .l-prose :global(strong) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .l-prose :global(a) {
+    color: var(--ink);
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 760px) {
+    .l-body {
+      grid-template-columns: 1fr;
+      row-gap: 2.5rem;
+    }
+
+    .l-side {
+      position: static;
+    }
+  }
+</style>

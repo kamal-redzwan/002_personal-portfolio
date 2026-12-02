@@ -90,6 +90,10 @@ const faqs = [
 
 <style>
   .faq {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    column-gap: var(--gutter);
+    align-items: start;
     padding: clamp(3rem, 6vw, 5rem) var(--gutter) clamp(6rem, 12vw, 10rem);
   }
 
@@ -102,16 +106,9 @@ const faqs = [
     text-wrap: balance;
   }
 
+  /* list sits beside the title, its top rule level with the title's cap height */
   .faq-body {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    column-gap: var(--gutter);
-    margin-top: clamp(3rem, 6vw, 5rem);
-  }
-
-  .faq-list,
-  .faq-more {
-    grid-column: 2;
+    margin-top: 0.6rem;
   }
 
   .faq-list {
@@ -270,13 +267,12 @@ const faqs = [
   }
 
   @media (max-width: 760px) {
-    .faq-body {
+    .faq {
       grid-template-columns: 1fr;
     }
 
-    .faq-list,
-    .faq-more {
-      grid-column: 1;
+    .faq-body {
+      margin-top: 2.5rem;
     }
 
     .faq-trigger {

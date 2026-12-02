@@ -69,8 +69,9 @@
 
   /* height of a PixelEdge grid: 6 rows of square cells across 16 / 10 / 6 columns */
   --pixel-edge-h: 37.5vw;
-  /* bottom padding a section leaves for it: the full grid, so squares never cover text */
-  --pixel-edge-pad: calc(var(--pixel-edge-h) + 2rem);
+  /* bottom padding a section leaves for it: the top rows overlap the content's end,
+     but fill last (see PixelEdge ordering), once that content has scrolled up */
+  --pixel-edge-pad: calc(var(--pixel-edge-h) * 0.6 + 2rem);
 
   color-scheme: light;
   scrollbar-color: rgb(28 27 24 / 0.35) var(--paper);

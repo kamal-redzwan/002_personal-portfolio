@@ -82,8 +82,9 @@ const { tone } = Astro.props;
         const el = document.createElement('span');
         el.className = 'pixel';
         edge.el.append(el);
-        // bottom rows first, with jitter and a gentle wave across columns
-        const priority = (ROWS - 1 - row) * 50 + Math.random() * 300 + Math.sin(col * 0.3) * 30;
+        // bottom rows first, with jitter and a gentle wave across columns;
+        // jitter spans ~2 rows so the top rows (over content) fill last
+        const priority = (ROWS - 1 - row) * 100 + Math.random() * 200 + Math.sin(col * 0.3) * 30;
         cells.push({ el, priority });
       }
     }

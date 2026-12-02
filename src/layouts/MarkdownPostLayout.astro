@@ -1,69 +1,490 @@
 ---
+/*
+ * Article page: progress bar, large header, sticky contents list beside the
+ * text, a closing project prompt and related reading. Emits BlogPosting
+ * structured data so search engines and AI tools can read the article.
+ */
+import type { MarkdownHeading } from 'astro';
+import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
-import { fade } from 'astro:transitions';
-const { frontmatter } = Astro.props;
+import CtaButton from '../components/CtaButton.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    description: string;
+    pubDate: Date;
+    author: string;
+    category?: string;
+  };
+  id: string;
+  headings: MarkdownHeading[];
+  readTime: number;
+}
+
+const { frontmatter, id, headings, readTime } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const toc = headings.filter((h) => h.depth === 2);
+
+// related reading: same topic first, then newest
+const others = (await getCollection('postsCollection', ({ id: pid }) => pid !== id)).sort(
+  (a, b) =>
+    Number(b.data.category === frontmatter.category) - Number(a.data.category === frontmatter.category) ||
+    b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const related = others.slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: frontmatter.title,
+  description: frontmatter.description,
+  datePublished: new Date(frontmatter.pubDate).toISOString(),
+  author: { '@type': 'Person', name: frontmatter.author },
+  articleSection: frontmatter.category,
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+};
 ---
 
-<BaseLayout pageTitle={frontmatter.title}>
-  <a
-    class='backBtn txt-link'
-    href='javascript:void(0)'
-    onclick='if (history.length > 1) { history.back(); } else { window.close(); }'
-  >
-    Go Back
-  </a>
-  <div class='titleWithDate'>
-    <h1 class='title'>{frontmatter.title}</h1>
-    <p class='pubDate'>
+<BaseLayout pageTitle={`${frontmatter.title} — Kamal Redzwan`}>
+  <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} slot='wide' />
+
+  <div class='progress' aria-hidden='true' slot='wide'></div>
+
+  <article class='post' slot='wide'>
+    <header class='post-head'>
+      <a class='back' href='/insights'>
+        <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
+          <path d='M12 7H2M2 7L6.5 2.5M2 7L6.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
+        </svg>
+        Insights
+      </a>
+
+      <p class='post-meta'>
+        {frontmatter.category && <span>{frontmatter.category}</span>}
+        <time datetime={new Date(frontmatter.pubDate).toISOString()}>{fmt.format(new Date(frontmatter.pubDate))}</time>
+        <span>{readTime} min read</span>
+      </p>
+
+      <h1 class='post-title'>{frontmatter.title}</h1>
+      <p class='post-lede'>{frontmatter.description}</p>
+      <p class='post-byline'>By {frontmatter.author}, Ampang</p>
+    </header>
+
+    <div class='post-grid'>
       {
-        new Date(frontmatter.pubDate).toLocaleDateString('en-GB', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
+        toc.length > 1 && (
+          <nav class='toc' aria-label='In this article'>
+            <p class='toc-label'>In this article</p>
+            <ol role='list'>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
       }
-    </p>
-  </div>
 
-  <p class='description' transition:animate={fade({ duration: '1s' })}>
-    {frontmatter.description}
-  </p>
+      <div class='prose'>
+        <slot />
+      </div>
+    </div>
 
-  <slot />
+    <aside class='post-cta' aria-labelledby='post-cta-title'>
+      <p id='post-cta-title' class='post-cta-title'>
+        Planning a website?<br /><span>Let’s talk it through.</span>
+      </p>
+      <CtaButton />
+    </aside>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class='related' aria-labelledby='related-title' slot='wide'>
+        <h2 id='related-title' class='related-title'>Keep reading</h2>
+        <ul role='list' class='related-list'>
+          {related.map((p) => (
+            <li>
+              <a href={`/insights/${p.id}/`} class='related-card'>
+                <span class='related-cat'>{p.data.category}</span>
+                <span class='related-name'>{p.data.title}</span>
+                <span class='related-desc'>{p.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </BaseLayout>
 
-<style is:inline>
-  h1,
-  h2,
-  h3,
-  p {
-    margin-top: 1rem;
+<style>
+  /* ---- Reading progress ---- */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: 3px;
+    background: var(--ink);
+    transform-origin: left;
+    transform: scaleX(0);
   }
 
-  h1,
-  h2,
-  h3 {
-    font-size: 1.5rem;
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
   }
 
-  .backBtn {
-    color: var(--txt-clr-dim);
-    font-style: italic;
+  .post {
+    padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) 0;
   }
 
-  .description {
-    font-style: italic;
+  /* ---- Header ---- */
+  .post-head {
+    max-width: 62rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--rule);
   }
 
-  .titleWithDate {
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      gap 300ms var(--ease-out),
+      color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .back:hover {
+      gap: 0.8rem;
+      color: var(--ink);
+    }
+  }
+
+  .post-meta {
     display: flex;
-    gap: 1rem;
-    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
   }
 
-  .pubDate {
-    color: var(--txt-clr-dim);
-    font-size: 0.8rem;
+  .post-title {
+    margin-top: 1.25rem;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.75rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .post-lede {
+    margin-top: 1.5rem;
+    max-width: 40rem;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .post-byline {
+    margin-top: 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  /* ---- Body ---- */
+  .post-grid {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 42rem) 1fr;
+    column-gap: var(--gutter);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+  }
+
+  .toc-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.4rem 0 0.4rem 1rem;
+    border-left: 1px solid transparent;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-decoration: none;
+    transition:
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .toc a:hover,
+  .toc a.is-active {
+    color: var(--ink);
+    border-left-color: var(--ink);
+  }
+
+  .prose {
+    grid-column: 2;
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: #2e2c27;
+  }
+
+  .prose :global(> * + *) {
+    margin-top: 1.25em;
+  }
+
+  /* the opening "short answer" reads as a callout */
+  .prose :global(> p:first-child) {
+    padding: 1.25rem 1.5rem;
+    background: rgb(28 27 24 / 0.05);
+    border-left: 3px solid var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.5em;
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .prose :global(h3) {
+    margin-top: 2em;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .prose :global(h2 + *),
+  .prose :global(h3 + *) {
+    margin-top: 0.75em;
+  }
+
+  .prose :global(strong) {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25em;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.5em;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--ink-soft);
+  }
+
+  .prose :global(a) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .prose :global(blockquote) {
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--rule);
+    font-style: italic;
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    background: rgb(28 27 24 / 0.06);
+    border-radius: 3px;
+  }
+
+  /* ---- Closing prompt ---- */
+  .post-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    margin: clamp(4rem, 8vw, 6rem) 0 0;
+    padding: clamp(2rem, 4vw, 3rem);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .post-cta-title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .post-cta-title span {
+    color: rgb(242 240 231 / 0.62);
+  }
+
+  /* the shared button is ink; invert it on the dark panel */
+  .post-cta :global(.cta) {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* ---- Related ---- */
+  .related {
+    padding: clamp(4rem, 8vw, 6rem) var(--gutter) clamp(5rem, 10vw, 8rem);
+  }
+
+  .related-title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .related-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ink);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .related-cat {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .related-name {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .related-desc {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  @media (hover: hover) {
+    .related-card:hover .related-name {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .post-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .toc {
+      position: static;
+      margin-bottom: 2.5rem;
+    }
+
+    .prose {
+      grid-column: 1;
+      max-width: 42rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .prose {
+      font-size: 1.0625rem;
+    }
+
+    .related-list {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
+
+<script>
+  // highlight the contents entry for the section being read
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+
+  if (links.length && 'IntersectionObserver' in window) {
+    const byId = new Map(links.map((a) => [a.dataset.toc, a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((a) => a.classList.remove('is-active'));
+          byId.get(entry.target.id)?.classList.add('is-active');
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' }
+    );
+    links.forEach((a) => {
+      const target = document.getElementById(a.dataset.toc!);
+      if (target) io.observe(target);
+    });
+  }
+</script>

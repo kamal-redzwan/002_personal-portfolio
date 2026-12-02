@@ -11,9 +11,10 @@ export async function getStaticPaths() {
 }
 
 const { blog } = Astro.props;
-const { Content } = await render(blog);
+const { Content, headings } = await render(blog);
+const readTime = Math.max(1, Math.round((blog.body ?? '').split(/\s+/).length / 220));
 ---
 
-<MarkdownPostLayout frontmatter={blog.data}>
+<MarkdownPostLayout frontmatter={blog.data} id={blog.id} headings={headings} readTime={readTime}>
   <Content />
 </MarkdownPostLayout>

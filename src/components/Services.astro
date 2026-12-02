@@ -1,0 +1,391 @@
+---
+/*
+ * Services: six bordered cards, each with a line illustration that comes to
+ * life on hover, a number, a title and a short description.
+ */
+const services = [
+  {
+    title: 'Company websites',
+    body: 'A clear, fast site that explains what you do, answers what customers ask before they call, and turns visits into enquiries.',
+    icon: 'company',
+  },
+  {
+    title: 'Redesigns',
+    body: 'A fresh look and a better structure for the site you already have, with content moved across and old links redirected.',
+    icon: 'redesign',
+  },
+  {
+    title: 'Landing pages',
+    body: 'One focused page for a launch, a promotion or an ad campaign, built around a single action you want people to take.',
+    icon: 'landing',
+  },
+  {
+    title: 'Portfolios',
+    body: 'For architects, designers, photographers and consultants: work presented properly, with room for the story behind it.',
+    icon: 'portfolio',
+  },
+  {
+    title: 'Product and startup sites',
+    body: 'Explain a new product in plain words, show it working, and collect sign-ups or demo requests from day one.',
+    icon: 'product',
+  },
+  {
+    title: 'Care after launch',
+    body: 'Hosting, updates and small changes on a monthly plan, with no long contract, so the site stays fast and current.',
+    icon: 'care',
+  },
+];
+---
+
+<section id='services' class='services' aria-labelledby='services-title'>
+  <div class='svc-head'>
+    <h2 id='services-title' class='svc-title'>Services</h2>
+    <p class='svc-intro'>
+      Websites for businesses of every size, from a single landing page to a
+      full company site, designed and built by one person from start to finish.
+    </p>
+  </div>
+
+  <ul class='svc-grid' role='list'>
+    {
+      services.map((s, i) => (
+        <li class='svc'>
+          <svg class='art' viewBox='0 0 160 100' aria-hidden='true'>
+            {s.icon === 'company' && (
+              <>
+                <path class='ln' d='M10 92H150' />
+                <path class='ln' d='M44 92V20H116V92' />
+                <path class='ln' d='M70 92V74H90V92' />
+                {[0, 1, 2].map((r) =>
+                  [0, 1, 2].map((c) => (
+                    <rect
+                      class='win'
+                      style={`--w: ${r * 3 + c}`}
+                      x={54 + c * 20}
+                      y={30 + r * 14}
+                      width='12'
+                      height='8'
+                    />
+                  ))
+                )}
+              </>
+            )}
+            {s.icon === 'redesign' && (
+              <>
+                <path class='ln dash' d='M12 14H96V70H12Z M12 26H96' />
+                <g class='slide'>
+                  <path class='fill' d='M56 32H148V92H56Z' />
+                  <path class='ln ink' d='M56 44H148' />
+                  <path class='ln ink' d='M68 56H112M68 66H100M68 78H88' />
+                  <rect class='ink-fill' x='120' y='56' width='18' height='24' />
+                </g>
+              </>
+            )}
+            {s.icon === 'landing' && (
+              <>
+                <path class='ln' d='M44 6H116V96H44Z' />
+                <path class='ln' d='M56 18H104M56 28H92' />
+                <path class='ln' d='M56 76H104M56 86H90' />
+                <rect class='fill btn' x='58' y='42' width='44' height='18' />
+                <path class='ln ink' d='M70 51H90' />
+                <path class='cursor' d='M98 54L98 72L103 67L107 75L110 73L106 66L113 65Z' />
+              </>
+            )}
+            {s.icon === 'portfolio' && (
+              <>
+                <rect class='ln frame' style='--f: 0' x='22' y='10' width='54' height='38' />
+                <rect class='fill frame' style='--f: 1' x='84' y='10' width='54' height='38' />
+                <rect class='fill frame' style='--f: 2' x='22' y='54' width='54' height='38' />
+                <rect class='ln frame' style='--f: 3' x='84' y='54' width='54' height='38' />
+                <path class='ln' d='M30 40L44 26L54 36L60 30L70 40' />
+                <path class='ln' d='M92 84L106 70L116 80L122 74L132 84' />
+              </>
+            )}
+            {s.icon === 'product' && (
+              <>
+                <path class='ln' d='M14 10H118V80H14Z M14 22H118' />
+                <path class='ln chart' pathLength='1' d='M26 68L46 56L62 60L82 40L106 32' />
+                <g class='phone'>
+                  <path class='fill' d='M108 34H146V96H108Z' />
+                  <path class='ln ink' d='M116 46H138M116 54H132' />
+                  <rect class='ink-fill' x='116' y='64' width='22' height='10' />
+                </g>
+              </>
+            )}
+            {s.icon === 'care' && (
+              <>
+                <path class='ln' d='M20 14H140V86H20Z' />
+                <path class='ln pulse' pathLength='1' d='M30 52H58L66 34L76 72L86 44L92 52H130' />
+                <circle class='fill dot' cx='130' cy='52' r='5' />
+              </>
+            )}
+          </svg>
+
+          <span class='svc-num'>{String(i + 1).padStart(2, '0')}</span>
+          <h3 class='svc-name'>{s.title}</h3>
+          <p class='svc-body'>{s.body}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class='svc-links'>
+    <a href='#work'>See selected work</a>
+    <a href='#process'>How a project runs</a>
+    <a href='/insights'>Read the insights</a>
+  </p>
+</section>
+
+<style>
+  .services {
+    padding: clamp(6rem, 12vw, 10rem) var(--gutter) 0;
+  }
+
+  .svc-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+    align-items: end;
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .svc-title {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .svc-intro {
+    max-width: 30rem;
+    font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .svc-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+  }
+
+  .svc {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 2.5vw, 2.25rem);
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .svc:hover {
+      background-color: rgb(28 27 24 / 0.04);
+    }
+  }
+
+  .art {
+    width: 100%;
+    max-width: 13rem;
+    height: auto;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+    overflow: visible;
+  }
+
+  .art .ln {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: square;
+  }
+
+  .art .ink {
+    stroke: var(--paper);
+  }
+
+  .art .fill,
+  .art .cursor {
+    fill: var(--ink);
+  }
+
+  .art .ink-fill {
+    fill: var(--paper);
+  }
+
+  .art .dash {
+    stroke-dasharray: 4 4;
+    opacity: 0.55;
+  }
+
+  .art .win {
+    fill: var(--ink);
+    opacity: 0.12;
+  }
+
+  .svc-num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .svc-name {
+    margin-top: 0.6rem;
+    font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .svc-body {
+    margin-top: 0.75rem;
+    max-width: 34ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .svc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-top: 2rem;
+  }
+
+  .svc-links a {
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid currentColor;
+    color: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* Animations run only while the card is hovered */
+  @media (prefers-reduced-motion: no-preference) {
+    .svc:hover .art *,
+    .svc:focus-within .art * {
+      animation-play-state: running;
+    }
+
+    .art .win {
+      animation: win 2.7s ease-in-out infinite paused;
+      animation-delay: calc(var(--w) * 0.15s);
+    }
+
+    @keyframes win {
+      0%, 100% { opacity: 0.12; }
+      30%, 60% { opacity: 1; }
+    }
+
+    .art .slide {
+      animation: slide 3.2s var(--ease-out) infinite paused;
+    }
+
+    @keyframes slide {
+      0%, 100% { transform: translate(0, 0); }
+      45%, 70% { transform: translate(-30px, -12px); }
+    }
+
+    .art .cursor {
+      animation: cursor 2.4s var(--ease-out) infinite paused;
+    }
+
+    .art .btn {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: press 2.4s var(--ease-out) infinite paused;
+    }
+
+    @keyframes cursor {
+      0%, 100% { transform: translate(18px, 14px); }
+      40%, 60% { transform: translate(0, 0); }
+    }
+
+    @keyframes press {
+      0%, 44%, 56%, 100% { transform: scale(1); }
+      50% { transform: scale(0.92); }
+    }
+
+    .art .frame {
+      animation: frame 3.2s var(--ease-out) infinite paused;
+      animation-delay: calc(var(--f) * 0.4s);
+    }
+
+    @keyframes frame {
+      0%, 30%, 100% { transform: translateY(0); }
+      12% { transform: translateY(-5px); }
+    }
+
+    .art .chart {
+      stroke-dasharray: 1;
+      animation: draw 3s var(--ease-out) infinite paused;
+    }
+
+    .art .phone {
+      animation: bob 3s ease-in-out infinite paused;
+    }
+
+    @keyframes draw {
+      0% { stroke-dashoffset: 1; }
+      50%, 100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes bob {
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Care: full line at rest; on hover the trace draws across, holds,
+       then clears from the left while the dot beats as it arrives */
+    .svc:hover .art .pulse,
+    .svc:focus-within .art .pulse {
+      stroke-dasharray: 1;
+      animation: trace 2.2s var(--ease-out) infinite;
+    }
+
+    .art .dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beat 2.2s ease-in-out 0.9s infinite paused;
+    }
+
+    @keyframes trace {
+      0% { stroke-dashoffset: 1; }
+      55%, 70% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -1; }
+    }
+
+    @keyframes beat {
+      0%, 30%, 100% { transform: scale(1); }
+      15% { transform: scale(1.5); }
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .svc-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .svc-head {
+      grid-template-columns: 1fr;
+      row-gap: 1.25rem;
+    }
+
+    .svc-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .art {
+      max-width: 10rem;
+    }
+  }
+</style>

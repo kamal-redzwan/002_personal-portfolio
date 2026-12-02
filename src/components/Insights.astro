@@ -1,0 +1,548 @@
+---
+/*
+ * Insights: the latest studio article as a lead story with a typographic
+ * cover, then an editorial index. Topic chips filter the index; on desktop,
+ * hovering a row slides its summary open.
+ */
+import { getCollection } from 'astro:content';
+
+interface Props {
+  /** 'page' renders the heading as the page's h1 and drops the "All articles" link. */
+  variant?: 'home' | 'page';
+}
+
+const { variant = 'home' } = Astro.props;
+const isPage = variant === 'page';
+const Heading = isPage ? 'h1' : 'h2';
+
+const posts = (await getCollection('postsCollection', ({ data }) => !!data.category)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const readTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).length / 220));
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// the pinned post leads; otherwise the newest
+const leadIndex = Math.max(0, posts.findIndex((p) => p.data.pinned));
+const lead = posts[leadIndex];
+const rest = posts.filter((_, i) => i !== leadIndex);
+const topics = [...new Set(posts.map((p) => p.data.category!))];
+---
+
+<section id='insights' class:list={['insights', { 'is-page': isPage }]} aria-labelledby='insights-title'>
+  <div class='ins-head'>
+    <Heading id='insights-title' class='ins-title'>Insights</Heading>
+    <p class='ins-intro'>
+      Plain-English notes on websites, costs and the small tools that save a
+      business hours. No jargon, no hype.
+    </p>
+  </div>
+
+  {
+    lead && (
+      <a class='lead' href={`/insights/${lead.id}/`}>
+        <div class='lead-cover' aria-hidden='true'>
+          <span class='lead-cover-cat'>No. 01 · Kamal Redzwan</span>
+          <span class='lead-cover-mark'>{lead.data.category}.</span>
+          <span class='lead-cover-meta'>{lead.data.pinned ? 'Start here' : 'Latest'} · {readTime(lead.body)} min read</span>
+        </div>
+        <div class='lead-copy'>
+          <p class='meta'>
+            <span>{lead.data.category}</span>
+            <time datetime={lead.data.pubDate.toISOString()}>{fmt.format(lead.data.pubDate)}</time>
+          </p>
+          <h3 class='lead-title'>{lead.data.title}</h3>
+          <p class='lead-desc'>{lead.data.description}</p>
+          <span class='read-link'>
+            Read the article
+            <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
+              <path d='M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
+            </svg>
+          </span>
+        </div>
+      </a>
+    )
+  }
+
+  <div class='index'>
+    <div class='filters' role='group' aria-label='Filter by topic'>
+      <button type='button' class='chip' aria-pressed='true' data-topic='all'>
+        All <span>{rest.length}</span>
+      </button>
+      {
+        topics.map((t) => {
+          const n = rest.filter((p) => p.data.category === t).length;
+          return n > 0 && (
+            <button type='button' class='chip' aria-pressed='false' data-topic={t}>
+              {t} <span>{n}</span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <ol class='rows' role='list'>
+      {
+        rest.map((post, i) => (
+          <li class='row' data-topic={post.data.category}>
+            <a href={`/insights/${post.id}/`} class='row-link'>
+              <span class='row-num'>{String(i + 2).padStart(2, '0')}</span>
+              <span class='row-cat'>{post.data.category}</span>
+              <span class='row-main'>
+                <span class='row-title'>{post.data.title}</span>
+                <span class='row-desc'>
+                  <span>{post.data.description}</span>
+                </span>
+              </span>
+              <span class='row-meta'>
+                <time datetime={post.data.pubDate.toISOString()}>{fmt.format(post.data.pubDate)}</time>
+                <span>{readTime(post.body)} min</span>
+              </span>
+              <span class='row-arrow' aria-hidden='true'>
+                <svg width='16' height='16' viewBox='0 0 14 14' fill='none'>
+                  <path d='M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5' stroke='currentColor' stroke-width='1.5' stroke-linecap='square' />
+                </svg>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    {!isPage && <a class='all-link' href='/insights'>All articles</a>}
+  </div>
+</section>
+
+<style>
+  /* inverted band: swap the palette tokens so every rule below flips */
+  .insights {
+    --ink: #f2f0e7;
+    --paper: #1c1b18;
+    --ink-soft: rgb(242 240 231 / 0.62);
+    --rule: rgb(242 240 231 / 0.18);
+    background: var(--paper);
+    color: var(--ink);
+    padding: clamp(5rem, 10vw, 8rem) var(--gutter) clamp(5rem, 10vw, 8rem);
+  }
+
+  .insights.is-page {
+    padding-top: clamp(3rem, 7vw, 6rem);
+  }
+
+  .ins-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+    align-items: end;
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  /* matches the other section titles */
+  .ins-title {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .ins-intro {
+    max-width: 30rem;
+    font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .meta {
+    display: flex;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ---- Lead story ---- */
+  .lead {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+    align-items: end;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 2px;
+  }
+
+  .lead-cover {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 5 / 4;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    background: var(--ink);
+    color: var(--paper);
+    overflow: hidden;
+  }
+
+  /* a faint grid of squares, echoing the pixel transitions */
+  .lead-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(color-mix(in srgb, var(--paper) 9%, transparent) 1px, transparent 1px) 0 0 / 12.5% 15%,
+      linear-gradient(90deg, color-mix(in srgb, var(--paper) 9%, transparent) 1px, transparent 1px) 0 0 / 12.5% 15%;
+    transition: transform 900ms var(--ease-out);
+  }
+
+  .lead-cover > * {
+    position: relative;
+  }
+
+  .lead-cover-cat,
+  .lead-cover-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--paper) 62%, transparent);
+  }
+
+  .lead-cover-mark {
+    font-size: clamp(2rem, 1rem + 3.6vw, 4.5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    max-width: 9ch;
+    transition: transform 900ms var(--ease-out);
+  }
+
+  .lead-copy {
+    padding-bottom: 0.25rem;
+  }
+
+  .lead-title {
+    margin-top: 1rem;
+    max-width: 18ch;
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .lead-desc {
+    margin-top: 1.1rem;
+    max-width: 38ch;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .read-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.75rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid currentColor;
+    font-weight: 500;
+    transition: gap 300ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .lead:hover .lead-cover-mark {
+      transform: translateY(-6px);
+    }
+
+    .lead:hover .lead-cover::before {
+      transform: scale(1.04);
+    }
+
+    .lead:hover .read-link {
+      gap: 0.9rem;
+    }
+  }
+
+  /* ---- Index ---- */
+  .index {
+    margin-top: clamp(4rem, 8vw, 6.5rem);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .chip span {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--ink-soft);
+    transition: color 200ms ease;
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .chip[aria-pressed='true'] span {
+    color: color-mix(in srgb, var(--paper) 62%, transparent);
+  }
+
+  @media (hover: hover) {
+    .chip[aria-pressed='false']:hover {
+      border-color: var(--ink);
+    }
+  }
+
+  .rows {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .row {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .row[hidden] {
+    display: none;
+  }
+
+  .row.is-entering {
+    animation: row-in 500ms var(--ease-out) both;
+    animation-delay: calc(var(--n, 0) * 45ms);
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .row-link {
+    display: grid;
+    grid-template-columns: 3rem 7.5rem 1fr auto 1.5rem;
+    column-gap: 1.25rem;
+    align-items: baseline;
+    padding: 1.5rem 0.25rem;
+    color: inherit;
+    text-decoration: none;
+    transition:
+      background-color 250ms ease,
+      padding 400ms var(--ease-out);
+  }
+
+  .row-num,
+  .row-cat,
+  .row-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .row-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row-title {
+    display: block;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.4375rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .row-desc {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 450ms var(--ease-out);
+  }
+
+  .row-desc > span {
+    overflow: hidden;
+    min-height: 0;
+    max-width: 56ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .row-meta {
+    display: flex;
+    gap: 1rem;
+    white-space: nowrap;
+  }
+
+  .row-arrow {
+    align-self: center;
+    justify-self: end;
+    transform: translateX(-6px);
+    opacity: 0.35;
+    transition:
+      transform 400ms var(--ease-out),
+      opacity 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .row-link:hover {
+      background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+      padding-inline: 1rem;
+    }
+
+    .row-link:hover .row-desc {
+      grid-template-rows: 1fr;
+    }
+
+    .row-link:hover .row-desc > span {
+      opacity: 1;
+      padding-top: 0.5rem;
+    }
+
+    .row-link:hover .row-arrow {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  .row-link:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .all-link {
+    display: inline-block;
+    margin-top: 2rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid currentColor;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row.is-entering {
+      animation: none;
+    }
+
+    .row-link,
+    .row-desc,
+    .row-desc > span,
+    .row-arrow,
+    .lead-cover-mark,
+    .lead-cover::before {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .row-link {
+      grid-template-columns: 2.5rem 1fr 1.25rem;
+      row-gap: 0.4rem;
+    }
+
+    .row-cat {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .row-num {
+      grid-row: 1 / span 3;
+    }
+
+    .row-main {
+      grid-column: 2;
+    }
+
+    .row-meta {
+      grid-column: 2;
+    }
+
+    .row-arrow {
+      grid-column: 3;
+      grid-row: 1 / span 3;
+    }
+
+    /* no hover on touch: show the summary */
+    .row-desc {
+      grid-template-rows: 1fr;
+    }
+
+    .row-desc > span {
+      opacity: 1;
+      padding-top: 0.4rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .ins-head,
+    .lead {
+      grid-template-columns: 1fr;
+      row-gap: 1.25rem;
+    }
+
+    .lead-copy {
+      margin-top: 0.5rem;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#insights');
+
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.chip')];
+    const rows = [...root.querySelectorAll<HTMLElement>('.row')];
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const topic = chip.dataset.topic;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+
+        let n = 0;
+        rows.forEach((row) => {
+          const show = topic === 'all' || row.dataset.topic === topic;
+          row.hidden = !show;
+          row.classList.remove('is-entering');
+          if (show) {
+            // restart the entrance animation, staggered by visible order
+            void row.offsetWidth;
+            row.style.setProperty('--n', String(n++));
+            row.classList.add('is-entering');
+          }
+        });
+      });
+    });
+  }
+</script>

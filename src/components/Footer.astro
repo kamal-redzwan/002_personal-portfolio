@@ -1,33 +1,234 @@
 ---
-import Social from "./Social.astro";
-import socialData from "../data/socials.json";
+/*
+ * Footer: dark band with a closing line, the same Get in touch button
+ * (inverted), sitemap, contact and social links, and an oversized wordmark.
+ */
+import CtaButton from './CtaButton.astro';
+import socials from '../data/socials.json';
+
+const EMAIL = 'hey@kamalredzwan.com';
+const WHATSAPP = '60176685658';
+
+const sitemap = [
+  { label: 'Services', href: '/#services' },
+  { label: 'Our Work', href: '/#work' },
+  { label: 'About', href: '/#about' },
+  { label: 'Process', href: '/#process' },
+  { label: 'FAQ', href: '/#faq' },
+  { label: 'Insights', href: '/insights' },
+];
+
+const socialUrl: Record<string, string> = {
+  github: 'https://github.com/',
+  twitter: 'https://x.com/',
+};
+
+const year = new Date().getFullYear();
 ---
 
-<footer>
-  <div><!-- <p>Email: hey at this domain</p> --></div>
-  <div class="socials">
-    {socialData.map((data) => {
-      return <Social platform={data.platform} username={data.userName} />;
-    })}
+<footer class='site-footer'>
+  <div class='f-top'>
+    <p class='f-line'>Have a website in mind? Let's make it work for your business.</p>
+    <div class='f-cta'><CtaButton /></div>
+  </div>
+
+  <div class='f-cols'>
+    <nav aria-label='Footer'>
+      <p class='f-label'>Sitemap</p>
+      <ul role='list'>
+        {sitemap.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <p class='f-label'>Contact</p>
+      <ul role='list'>
+        <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+        <li>
+          <a href={`https://wa.me/${WHATSAPP}`} target='_blank' rel='noopener'>
+            WhatsApp +60 17 668 5658
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <p class='f-label'>Elsewhere</p>
+      <ul role='list'>
+        {
+          socials.map((s) => (
+            <li>
+              <a href={`${socialUrl[s.platform] ?? `https://www.${s.platform}.com/`}${s.userName}`} target='_blank' rel='noopener'>
+                {s.platform === 'twitter' ? 'X (Twitter)' : s.platform === 'github' ? 'GitHub' : s.platform.charAt(0).toUpperCase() + s.platform.slice(1)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <p class='f-label'>Studio</p>
+      <p class='f-text'>Ampang, Selangor<br />Working with clients across Malaysia</p>
+    </div>
+  </div>
+
+  <div class='f-mark-wrap'>
+    <p class='f-mark' aria-hidden='true' data-footer-name>
+      {[...'Kamal Redzwan'].map((c) => <span class='char'>{c === ' ' ? ' ' : c}</span>)}
+    </p>
+  </div>
+
+  <div class='f-bottom'>
+    <span>© {year} Kamal Redzwan</span>
+    <a href='#' class='f-top-link'>Back to top ↑</a>
   </div>
 </footer>
 
 <style>
-  footer {
+  .site-footer {
+    --ink: #f2f0e7;
+    --paper: #1c1b18;
+    --ink-soft: rgb(242 240 231 / 0.62);
+    --rule: rgb(242 240 231 / 0.18);
+    background: var(--paper);
+    color: var(--ink);
+    padding: clamp(4rem, 8vw, 7rem) var(--gutter) 1.5rem;
+    overflow: hidden;
+  }
+
+  .site-footer ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .f-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .f-line {
+    max-width: 18ch;
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .f-cols {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem var(--gutter);
+    padding: clamp(2.5rem, 5vw, 3.5rem) 0;
+  }
+
+  .f-label {
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .f-cols ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .f-cols a,
+  .f-bottom a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 200ms ease;
+    overflow-wrap: anywhere;
+  }
+
+  .f-cols a:hover,
+  .f-bottom a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .site-footer a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .f-text {
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  /* Same wordmark as the hero: fills the content width exactly
+     (0.1461 = font-size / text width for Host Grotesk 700 at -0.04em) */
+  .f-mark-wrap {
+    container-type: inline-size;
+  }
+
+  .f-mark {
+    display: flex;
+    font-size: calc(100cqi * 0.1461);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+    padding-bottom: 0.05em;
+    user-select: none;
+  }
+
+  .f-mark .char {
+    display: inline-block;
+  }
+
+  .f-mark:global(.has-letter-wave) {
+    overflow: clip;
+  }
+
+  .f-mark :global(.letter-wave-clone) {
+    display: flex;
+  }
+
+  .f-bottom {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    padding: 0 1rem;
-
-    width: 100%;
-    height: 60px;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: var(--ink-soft);
   }
 
-  p {
-    color: var(--txt-clr-dim);
+  @media (max-width: 900px) {
+    .f-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .f-cols {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
+
+<script>
+  import { letterWave } from '../scripts/letter-wave';
+
+  const footerName = document.querySelector<HTMLElement>('[data-footer-name]');
+  if (footerName) letterWave(footerName, { textSelector: '.char' });
+</script>

@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Insights from '../components/Insights.astro';
+
+const pageTitle = 'Insights — Kamal Redzwan, web design studio';
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <Insights slot='wide' variant='page' />
+</BaseLayout>

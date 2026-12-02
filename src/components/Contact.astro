@@ -1,0 +1,454 @@
+---
+/*
+ * Contact: the target of every "Get in touch" button.
+ * Left: heading, direct channels and what happens next.
+ * Right: a short brief form. The site is static, so on submit the form opens
+ * the visitor's email app (or WhatsApp) with the brief already written.
+ *
+ */
+const EMAIL = 'hey@kamalredzwan.com';
+const WHATSAPP = '60176685658'; // country code + number, digits only
+
+const types = [
+  'Company website',
+  'Redesign',
+  'Landing page',
+  'Portfolio',
+  'Product or startup site',
+  'Care plan',
+  'Not sure yet',
+];
+
+const budgets = ['Under RM 3k', 'RM 3k to 8k', 'RM 8k to 15k', 'RM 15k and above', 'Not sure'];
+
+const steps = [
+  'I reply within one working day, usually sooner.',
+  'We have a short call about your business and goals.',
+  'You get a written proposal with a fixed price and timeline.',
+];
+
+const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.");
+---
+
+<section id='contact' class='contact' aria-labelledby='contact-title'>
+  <div class='c-info'>
+    <p class='c-eyebrow'>Contact</p>
+    <h2 id='contact-title' class='c-title'>Tell me about your project</h2>
+    <p class='c-intro'>
+      A few lines are enough. Tell me what the business does and what the site
+      should achieve, and I'll reply with honest next steps, even if that means
+      you don't need me.
+    </p>
+
+    <ul class='c-channels' role='list'>
+      <li>
+        <span class='c-label'>Email</span>
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      </li>
+      <li>
+        <span class='c-label'>WhatsApp</span>
+        <a href={`https://wa.me/${WHATSAPP}?text=${waText}`} target='_blank' rel='noopener'>
+          Start a chat
+        </a>
+      </li>
+      <li>
+        <span class='c-label'>Studio</span>
+        <span>Ampang, Selangor · working with clients across Malaysia</span>
+      </li>
+    </ul>
+
+    <div class='c-next'>
+      <p class='c-label'>What happens next</p>
+      <ol role='list'>
+        {
+          steps.map((s, i) => (
+            <li>
+              <span class='c-num'>{String(i + 1).padStart(2, '0')}</span>
+              <span>{s}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <form class='c-form' data-email={EMAIL} data-wa={WHATSAPP} novalidate>
+    <div class='row two'>
+      <label class='field'>
+        <span>Your name</span>
+        <input name='name' type='text' autocomplete='name' required />
+      </label>
+      <label class='field'>
+        <span>Business name</span>
+        <input name='business' type='text' autocomplete='organization' />
+      </label>
+    </div>
+
+    <label class='field'>
+      <span>Email or WhatsApp number</span>
+      <input name='reply' type='text' autocomplete='email' required />
+    </label>
+
+    <fieldset class='field'>
+      <legend>What do you need?</legend>
+      <div class='chips'>
+        {
+          types.map((t) => (
+            <label class='chip'>
+              <input type='checkbox' name='type' value={t} />
+              <span>{t}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class='field'>
+      <legend>Rough budget</legend>
+      <div class='chips'>
+        {
+          budgets.map((b) => (
+            <label class='chip'>
+              <input type='radio' name='budget' value={b} />
+              <span>{b}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <label class='field'>
+      <span>About the project</span>
+      <textarea
+        name='message'
+        rows='5'
+        placeholder='What does your business do, and what should the website help with?'
+        required></textarea>
+    </label>
+
+    <p class='c-error' role='alert' hidden>Please add your name, a way to reply, and a few lines about the project.</p>
+
+    <div class='c-actions'>
+      <button type='submit' class='c-submit' data-via='email'>
+        Send by email
+        <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
+          <path d='M3.5 10.5L10.5 3.5M10.5 3.5H4.5M10.5 3.5V9.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square'></path>
+        </svg>
+      </button>
+      <button type='submit' class='c-alt' data-via='whatsapp'>Send on WhatsApp</button>
+    </div>
+    <p class='c-note'>Opens your email or WhatsApp app with the message ready to send.</p>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.c-form').forEach((form) => {
+    const error = form.querySelector<HTMLElement>('.c-error')!;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? '').trim();
+
+      if (!get('name') || !get('reply') || !get('message')) {
+        error.hidden = false;
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+      error.hidden = true;
+
+      const lines = [
+        `Name: ${get('name')}`,
+        get('business') && `Business: ${get('business')}`,
+        `Reply to: ${get('reply')}`,
+        data.getAll('type').length && `Needs: ${data.getAll('type').join(', ')}`,
+        get('budget') && `Budget: ${get('budget')}`,
+        '',
+        get('message'),
+      ].filter((l) => l !== false && l !== 0 && l !== null) as string[];
+      const body = lines.join('\n');
+
+      if (submitter?.dataset.via === 'whatsapp') {
+        window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
+      } else {
+        const subject = `Website enquiry from ${get('business') || get('name')}`;
+        window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(3rem, 6vw, 6rem);
+    padding: clamp(6rem, 12vw, 10rem) var(--gutter);
+  }
+
+  .c-eyebrow,
+  .c-label,
+  .field > span,
+  .field legend {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .c-title {
+    margin-top: 1rem;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .c-intro {
+    margin-top: 1.5rem;
+    max-width: 30rem;
+    font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem);
+    line-height: 1.42;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .c-channels {
+    list-style: none;
+    padding: 0;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .c-channels li {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .c-channels a {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .c-channels a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .c-next {
+    margin-top: 2.5rem;
+  }
+
+  .c-next ol {
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .c-next li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    line-height: 1.45;
+  }
+
+  .c-num {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    padding-top: 0.1rem;
+  }
+
+  /* ---- Form ---- */
+  .c-form {
+    display: grid;
+    gap: 1.75rem;
+    align-content: start;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--rule);
+  }
+
+  .row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.6rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .field legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+  }
+
+  .field input[type='text'],
+  .field textarea {
+    width: 100%;
+    padding: 0.5rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.0625rem;
+    transition: border-color 200ms ease;
+  }
+
+  .field textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--ink-soft);
+    opacity: 0.7;
+  }
+
+  .field input[type='text']:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--ink);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chip span {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .chip:hover span {
+      border-color: var(--ink);
+    }
+  }
+
+  .chip input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .c-error {
+    font-size: 0.9375rem;
+    color: #a33b24;
+  }
+
+  .c-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .c-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border: 0;
+    border-radius: 2px;
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .c-submit svg {
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .c-submit:hover svg,
+  .c-submit:focus-visible svg {
+    transform: translate(2px, -2px);
+  }
+
+  .c-submit:active {
+    transform: scale(0.98);
+  }
+
+  .c-alt {
+    padding: 0 0 0.2rem;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .c-note {
+    margin-top: -0.75rem;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 900px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .row.two {
+      grid-template-columns: 1fr;
+    }
+
+    .c-channels li {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .field input[type='text'],
+    .field textarea {
+      font-size: 1rem;
+    }
+  }
+</style>

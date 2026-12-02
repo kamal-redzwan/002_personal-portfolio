@@ -12,6 +12,10 @@ const postsCollection = defineCollection({
     description: z.string(),
     author: z.string(),
     tags: z.array(z.string()),
+    // Studio articles carry a category and appear in the homepage Insights section
+    category: z.enum(['Business', 'Guides', 'AI', 'Design', 'Process']).optional(),
+    // Shown as the lead story on the homepage and the Insights page
+    pinned: z.boolean().default(false),
   }),
 });
 

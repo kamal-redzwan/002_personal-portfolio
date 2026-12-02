@@ -1,4 +1,5 @@
 ---
+import PixelEdge from './PixelEdge.astro';
 /*
  * About: a three-line statement with a staggered word reveal on scroll,
  * and a letter wave on hover (desktop, fine pointer, motion allowed).
@@ -50,12 +51,15 @@ const splitLines = lines.map((text) => ({
       </p>
     </div>
   </div>
+
+  <PixelEdge tone='ink' />
 </section>
 
 <style>
   .about {
     position: relative;
-    padding: clamp(6rem, 12vw, 10rem) var(--gutter) clamp(5rem, 10vw, 8rem);
+    padding: clamp(6rem, 12vw, 10rem) var(--gutter) var(--pixel-edge-pad);
+    overflow: hidden;
   }
 
   /* matches .work-title in SelectedWork */

@@ -8,6 +8,9 @@ role: 'Concept, copywriting, design and development'
 tags: ['Concept proposal', 'Coffee shop', 'Local business', 'Cloudflare']
 cover: '/projects/cose/hero-desktop.jpg'
 coverAlt: 'Hero of the COSE. late-night coffee shop concept website in Kg Pandan Dalam, KL'
+coverMobile: '/projects/cose/hero-mobile.jpg'
+tint: '#6f1f1b'
+concept: true
 order: 4
 ---
 

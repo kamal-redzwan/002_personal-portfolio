@@ -8,6 +8,9 @@ role: 'Concept, design and development'
 tags: ['Concept', 'Landing page', 'Architecture', 'Cloudflare']
 cover: '/projects/aetherion/hero-desktop.jpg'
 coverAlt: 'Hero of the Aetherion Studio architecture concept landing page'
+coverMobile: '/projects/aetherion/hero-mobile.jpg'
+tint: '#cdc6b5'
+concept: true
 order: 3
 ---
 

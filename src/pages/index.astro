@@ -2,15 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import AboutMeSection from '../components/AboutMeSection.astro';
-import ProjectsSection from '../components/ProjectsSection.astro';
+import SelectedWork from '../components/SelectedWork.astro';
 import BlogSection from '../components/BlogSection.astro';
 
 const pageTitle = 'Kamal Redzwan — Web design studio, Ampang';
 ---
 
 <BaseLayout pageTitle={pageTitle}>
-  <Hero slot='hero' />
+  <Hero slot='wide' />
+  <SelectedWork slot='wide' />
   <AboutMeSection />
-  <ProjectsSection />
   <BlogSection />
 </BaseLayout>

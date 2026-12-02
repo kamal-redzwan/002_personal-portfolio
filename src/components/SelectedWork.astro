@@ -1,0 +1,260 @@
+---
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projectsCollection')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<section id='work' class='work' aria-labelledby='work-title'>
+  <h2 id='work-title' class='work-title'>Selected work</h2>
+
+  <ul class='work-grid' role='list'>
+    {
+      projects.map((project) => {
+        const { title, summary, year, cover, coverAlt, coverMobile, tint, concept } =
+          project.data;
+
+        return (
+          <li class='work-item'>
+            <a class='work-link' href={`/projects/${project.id}/`}>
+              <div class='plate' style={`--tint: ${tint}`}>
+                <div class='plate-scene'>
+                  <img
+                    class='shot shot-desktop'
+                    src={cover}
+                    alt={coverAlt}
+                    width='1440'
+                    height='900'
+                    loading='lazy'
+                    decoding='async'
+                  />
+                  {coverMobile && (
+                    <img
+                      class='shot shot-mobile'
+                      src={coverMobile}
+                      alt=''
+                      width='780'
+                      height='1688'
+                      loading='lazy'
+                      decoding='async'
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div class='caption'>
+                <h3 class='caption-title'>
+                  <span class='caption-name'>{title}</span>
+                  {concept && <span class='pill'>Concept</span>}
+                </h3>
+                <span class='caption-year'>{year}</span>
+                <p class='caption-summary'>{summary}</p>
+              </div>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .work {
+    --stagger: clamp(6rem, 16vw, 15rem);
+    padding: clamp(6rem, 12vw, 10rem) var(--gutter) 0;
+  }
+
+  .work-title {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .work-grid {
+    list-style: none;
+    padding: 0 0 var(--stagger);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+    row-gap: clamp(5rem, 14vw, 13rem);
+  }
+
+  /* Right-hand column drops down, as in a staggered editorial spread */
+  .work-item:nth-child(even) {
+    margin-top: var(--stagger);
+    margin-bottom: calc(var(--stagger) * -1);
+  }
+
+  .work-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 2px;
+  }
+
+  /* ---- Plate: tinted 4:5 tile with the site's own screens ---- */
+  .plate {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--tint);
+  }
+
+  .plate-scene {
+    position: absolute;
+    inset: -5% 0;
+    transition: transform 900ms var(--ease-out);
+  }
+
+  .shot {
+    position: absolute;
+    display: block;
+    height: auto;
+    max-width: none;
+    background: var(--paper);
+  }
+
+  .shot-desktop {
+    top: 17%;
+    left: 9%;
+    width: 112%;
+    border-radius: 6px;
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.45);
+  }
+
+  .shot-mobile {
+    top: 43%;
+    right: 9%;
+    width: 31%;
+    border-radius: 14px;
+    box-shadow: 0 28px 50px -18px rgb(0 0 0 / 0.5);
+  }
+
+  @media (hover: hover) {
+    .work-link:hover .plate-scene {
+      transform: scale(1.03);
+    }
+
+    .work-link:hover .caption-name {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* ---- Caption ---- */
+  .caption {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    align-items: baseline;
+    margin-top: 1.5rem;
+  }
+
+  .caption-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .caption-name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem 0.15rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .caption-year {
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .caption-summary {
+    grid-column: 1 / -1;
+    max-width: 42ch;
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  @property --drift {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  /* ---- Scroll-linked motion (progressive: static where unsupported) ---- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .work-item {
+        animation: work-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+
+      .plate {
+        animation: work-parallax linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+
+      .plate-scene {
+        /* keep the hover scale separate from the scroll-driven drift */
+        translate: 0 var(--drift, 0);
+      }
+
+      @keyframes work-parallax {
+        from {
+          --drift: 32px;
+        }
+        to {
+          --drift: -32px;
+        }
+      }
+
+      @keyframes work-reveal {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+      }
+    }
+  }
+
+  @media (max-width: 760px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+      padding-bottom: 0;
+      row-gap: 4rem;
+    }
+
+    .work-item:nth-child(even) {
+      margin: 0;
+    }
+  }
+</style>

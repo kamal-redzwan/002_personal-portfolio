@@ -28,6 +28,12 @@ const projectsCollection = defineCollection({
     tags: z.array(z.string()),
     cover: z.string(),
     coverAlt: z.string(),
+    // Phone screenshot shown alongside the desktop cover in Selected work
+    coverMobile: z.string().optional(),
+    // Background colour of the project's tile in Selected work
+    tint: z.string().default('#d9d4c7'),
+    // Unofficial or self-initiated work; shows a "Concept" pill
+    concept: z.boolean().default(false),
     order: z.number().default(0),
   }),
 });

@@ -8,6 +8,8 @@ role: 'Design, copywriting and development'
 tags: ['E-commerce', 'Publisher bookstore', 'CHIP Collect', 'Cloudflare']
 cover: '/projects/brainwave/hero-desktop.jpg'
 coverAlt: 'Hero of the Brainwave Communications online bookstore showing the featured book cover'
+coverMobile: '/projects/brainwave/hero-mobile.jpg'
+tint: '#ecc441'
 order: 2
 ---
 

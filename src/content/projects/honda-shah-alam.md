@@ -8,6 +8,8 @@ role: 'Design, copywriting and development'
 tags: ['Landing page', 'Calculator', 'Booking flow', 'Cloudflare']
 cover: '/projects/honda/hero-desktop.jpg'
 coverAlt: 'Hero of the Honda Shah Alam website: a white Honda City on a city street at dusk with the Petronas Towers behind it'
+coverMobile: '/projects/honda/hero-mobile.jpg'
+tint: '#1f2125'
 order: 1
 ---
 

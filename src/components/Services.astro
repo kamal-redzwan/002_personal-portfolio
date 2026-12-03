@@ -50,76 +50,7 @@ const services = [
     {
       services.map((s, i) => (
         <li class='svc'>
-          <svg class='art' viewBox='0 0 160 100' aria-hidden='true'>
-            {s.icon === 'company' && (
-              <>
-                <path class='ln' d='M10 92H150' />
-                <path class='ln' d='M44 92V20H116V92' />
-                <path class='ln' d='M70 92V74H90V92' />
-                {[0, 1, 2].map((r) =>
-                  [0, 1, 2].map((c) => (
-                    <rect
-                      class='win'
-                      style={`--w: ${r * 3 + c}`}
-                      x={54 + c * 20}
-                      y={30 + r * 14}
-                      width='12'
-                      height='8'
-                    />
-                  ))
-                )}
-              </>
-            )}
-            {s.icon === 'redesign' && (
-              <>
-                <path class='ln dash' d='M12 14H96V70H12Z M12 26H96' />
-                <g class='slide'>
-                  <path class='fill' d='M56 32H148V92H56Z' />
-                  <path class='ln ink' d='M56 44H148' />
-                  <path class='ln ink' d='M68 56H112M68 66H100M68 78H88' />
-                  <rect class='ink-fill' x='120' y='56' width='18' height='24' />
-                </g>
-              </>
-            )}
-            {s.icon === 'landing' && (
-              <>
-                <path class='ln' d='M44 6H116V96H44Z' />
-                <path class='ln' d='M56 18H104M56 28H92' />
-                <path class='ln' d='M56 76H104M56 86H90' />
-                <rect class='fill btn' x='58' y='42' width='44' height='18' />
-                <path class='ln ink' d='M70 51H90' />
-                <path class='cursor' d='M98 54L98 72L103 67L107 75L110 73L106 66L113 65Z' />
-              </>
-            )}
-            {s.icon === 'portfolio' && (
-              <>
-                <rect class='ln frame' style='--f: 0' x='22' y='10' width='54' height='38' />
-                <rect class='fill frame' style='--f: 1' x='84' y='10' width='54' height='38' />
-                <rect class='fill frame' style='--f: 2' x='22' y='54' width='54' height='38' />
-                <rect class='ln frame' style='--f: 3' x='84' y='54' width='54' height='38' />
-                <path class='ln' d='M30 40L44 26L54 36L60 30L70 40' />
-                <path class='ln' d='M92 84L106 70L116 80L122 74L132 84' />
-              </>
-            )}
-            {s.icon === 'product' && (
-              <>
-                <path class='ln' d='M14 10H118V80H14Z M14 22H118' />
-                <path class='ln chart' pathLength='1' d='M26 68L46 56L62 60L82 40L106 32' />
-                <g class='phone'>
-                  <path class='fill' d='M108 34H146V96H108Z' />
-                  <path class='ln ink' d='M116 46H138M116 54H132' />
-                  <rect class='ink-fill' x='116' y='64' width='22' height='10' />
-                </g>
-              </>
-            )}
-            {s.icon === 'care' && (
-              <>
-                <path class='ln' d='M20 14H140V86H20Z' />
-                <path class='ln pulse' pathLength='1' d='M30 52H58L66 34L76 72L86 44L92 52H130' />
-                <circle class='fill dot' cx='130' cy='52' r='5' />
-              </>
-            )}
-          </svg>
+          <canvas class='art' data-dither-icon={s.icon} aria-hidden='true' />
 
           <span class='svc-num'>{String(i + 1).padStart(2, '0')}</span>
           <h3 class='svc-name'>{s.title}</h3>
@@ -135,6 +66,11 @@ const services = [
     <a href='/insights'>Read the insights</a>
   </p>
 </section>
+
+<script>
+  import { serviceIcons } from '../scripts/service-icons';
+  serviceIcons();
+</script>
 
 <style>
   .services {
@@ -189,42 +125,15 @@ const services = [
     }
   }
 
+  /* dithered, animated icon (see scripts/service-icons.ts) */
   .art {
+    display: block;
     width: 100%;
     max-width: 13rem;
-    height: auto;
+    aspect-ratio: 16 / 10;
+    color: var(--ink);
     margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
     overflow: visible;
-  }
-
-  .art .ln {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linecap: square;
-  }
-
-  .art .ink {
-    stroke: var(--paper);
-  }
-
-  .art .fill,
-  .art .cursor {
-    fill: var(--ink);
-  }
-
-  .art .ink-fill {
-    fill: var(--paper);
-  }
-
-  .art .dash {
-    stroke-dasharray: 4 4;
-    opacity: 0.55;
-  }
-
-  .art .win {
-    fill: var(--ink);
-    opacity: 0.12;
   }
 
   .svc-num {
@@ -268,106 +177,6 @@ const services = [
     text-decoration: none;
   }
 
-  /* Animations run only while the card is hovered */
-  @media (prefers-reduced-motion: no-preference) {
-    .svc:hover .art *,
-    .svc:focus-within .art * {
-      animation-play-state: running;
-    }
-
-    .art .win {
-      animation: win 2.7s ease-in-out infinite paused;
-      animation-delay: calc(var(--w) * 0.15s);
-    }
-
-    @keyframes win {
-      0%, 100% { opacity: 0.12; }
-      30%, 60% { opacity: 1; }
-    }
-
-    .art .slide {
-      animation: slide 3.2s var(--ease-out) infinite paused;
-    }
-
-    @keyframes slide {
-      0%, 100% { transform: translate(0, 0); }
-      45%, 70% { transform: translate(-30px, -12px); }
-    }
-
-    .art .cursor {
-      animation: cursor 2.4s var(--ease-out) infinite paused;
-    }
-
-    .art .btn {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: press 2.4s var(--ease-out) infinite paused;
-    }
-
-    @keyframes cursor {
-      0%, 100% { transform: translate(18px, 14px); }
-      40%, 60% { transform: translate(0, 0); }
-    }
-
-    @keyframes press {
-      0%, 44%, 56%, 100% { transform: scale(1); }
-      50% { transform: scale(0.92); }
-    }
-
-    .art .frame {
-      animation: frame 3.2s var(--ease-out) infinite paused;
-      animation-delay: calc(var(--f) * 0.4s);
-    }
-
-    @keyframes frame {
-      0%, 30%, 100% { transform: translateY(0); }
-      12% { transform: translateY(-5px); }
-    }
-
-    .art .chart {
-      stroke-dasharray: 1;
-      animation: draw 3s var(--ease-out) infinite paused;
-    }
-
-    .art .phone {
-      animation: bob 3s ease-in-out infinite paused;
-    }
-
-    @keyframes draw {
-      0% { stroke-dashoffset: 1; }
-      50%, 100% { stroke-dashoffset: 0; }
-    }
-
-    @keyframes bob {
-      50% { transform: translateY(-5px); }
-    }
-
-    /* Care: full line at rest; on hover the trace draws across, holds,
-       then clears from the left while the dot beats as it arrives */
-    .svc:hover .art .pulse,
-    .svc:focus-within .art .pulse {
-      stroke-dasharray: 1;
-      animation: trace 2.2s var(--ease-out) infinite;
-    }
-
-    .art .dot {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: beat 2.2s ease-in-out 0.9s infinite paused;
-    }
-
-    @keyframes trace {
-      0% { stroke-dashoffset: 1; }
-      55%, 70% { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: -1; }
-    }
-
-    @keyframes beat {
-      0%, 30%, 100% { transform: scale(1); }
-      15% { transform: scale(1.5); }
-    }
-  }
-
   @media (max-width: 1000px) {
     .svc-grid {
       grid-template-columns: repeat(2, 1fr);
@@ -385,7 +194,7 @@ const services = [
     }
 
     .art {
-      max-width: 10rem;
+      max-width: 11rem;
     }
   }
 </style>

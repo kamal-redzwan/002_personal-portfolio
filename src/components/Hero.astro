@@ -190,6 +190,25 @@ const letters = [...name];
   if (skyline) ditherSkyline(skyline);
 
   const heroName = document.querySelector<HTMLElement>('[data-hero-name]');
+
+  // The CSS size is a close estimate; measure the real letters and scale so the
+  // name spans the content width exactly on every screen (no clipping on phones).
+  const fitName = () => {
+    if (!heroName) return;
+    heroName.style.fontSize = '';
+    const chars = heroName.querySelectorAll<HTMLElement>(':scope > .char');
+    if (!chars.length) return;
+    const first = chars[0].getBoundingClientRect();
+    const last = chars[chars.length - 1].getBoundingClientRect();
+    const used = last.right - first.left;
+    const avail = heroName.clientWidth;
+    if (!used || !avail) return;
+    const size = parseFloat(getComputedStyle(heroName).fontSize);
+    heroName.style.fontSize = `${(size * avail * 0.995) / used}px`;
+  };
+  document.fonts.ready.then(fitName);
+  new ResizeObserver(fitName).observe(heroName?.parentElement ?? document.body);
+
   if (heroName) {
     // wait out the entrance rise (120ms + 12 letters × 40ms + 1100ms)
     letterWave(heroName, { textSelector: '.char', readyAfter: 1800 });

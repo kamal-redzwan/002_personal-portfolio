@@ -67,31 +67,19 @@
   --page-width: 67rem;
   --content-width: 640px;
 
-  /* height of a PixelEdge grid: 6 rows of square cells across 16 / 10 / 6 columns */
-  --pixel-edge-h: 37.5vw;
-  /* bottom padding a section leaves for it: the top rows overlap the content's end,
-     but fill last (see PixelEdge ordering), once that content has scrolled up */
-  --pixel-edge-pad: calc(var(--pixel-edge-h) * 0.6 + 2rem);
+  /* height of a PixelEdge dither band */
+  --pixel-edge-h: clamp(6rem, 12vw, 11rem);
+  /* bottom padding a section leaves for it: the full band plus clear space,
+     so even a fully risen band never reaches the content above it */
+  --pixel-edge-pad: calc(var(--pixel-edge-h) + clamp(3rem, 6vw, 6rem));
 
   color-scheme: light;
   scrollbar-color: rgb(28 27 24 / 0.35) var(--paper);
 }
 
-@media (max-width: 991px) {
-  :root {
-    --pixel-edge-h: 60vw;
-  }
-}
-
 @media (max-width: 760px) {
   :root {
     --header-h: 6.55rem;
-  }
-}
-
-@media (max-width: 478px) {
-  :root {
-    --pixel-edge-h: 100vw;
   }
 }
 

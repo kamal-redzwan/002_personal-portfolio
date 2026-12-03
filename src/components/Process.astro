@@ -2,7 +2,7 @@
 import PixelEdge from './PixelEdge.astro';
 /*
  * Process: a dark band with a rail across five steps. The rail fills as the
- * section scrolls through view; each step's line icon draws itself in.
+ * section scrolls through view; each step's dithered icon fades in and loops.
  */
 const steps = [
   {
@@ -56,69 +56,7 @@ const steps = [
     {
       steps.map((step, i) => (
         <li class='step' style={`--i: ${i}`}>
-          <svg class='icon' viewBox='0 0 200 120' aria-hidden='true'>
-            {step.icon === 'talk' && (
-              <>
-                <path class='ln' pathLength='1' d='M18 18H112V62H50L34 78V62H18Z' />
-                <circle class='dot type-dot' cx='48' cy='40' r='4' />
-                <circle class='dot type-dot' cx='65' cy='40' r='4' />
-                <circle class='dot type-dot' cx='82' cy='40' r='4' />
-                <g class='loop-bob'>
-                  <path class='fill' d='M88 52H182V92H166V106L152 92H88Z' />
-                  <path class='ln ink' pathLength='1' d='M102 66H166M102 77H148' />
-                </g>
-              </>
-            )}
-            {step.icon === 'wireframe' && (
-              <>
-                <path class='ln' pathLength='1' d='M30 10H100V110H30Z' />
-                <path class='ln' pathLength='1' d='M40 22H90M40 32H76' />
-                <path class='ln loop-review' style='--d: 0' pathLength='1' d='M40 46H90V70H40Z' />
-                <path class='ln loop-review' style='--d: 1' pathLength='1' d='M40 80H62V100H40Z' />
-                <path class='ln loop-review' style='--d: 2' pathLength='1' d='M68 80H90V100H68Z' />
-                <g class='loop-bob'>
-                  <path class='fill' d='M112 22H176V104H112Z' />
-                  <path class='ln ink' pathLength='1' d='M122 34H166M122 44H152M122 58H166V76H122Z M122 86H140' />
-                </g>
-              </>
-            )}
-            {step.icon === 'build' && (
-              <>
-                <path class='ln' pathLength='1' d='M24 12H176V108H24Z M24 28H176' />
-                <circle class='dot' cx='36' cy='20' r='3' />
-                <circle class='dot' cx='47' cy='20' r='3' />
-                <path class='fill' d='M38 42H112V94H38Z' />
-                <path class='ln ink loop-nudge-l' pathLength='1' d='M66 56L54 68L66 80' />
-                <path class='ln ink loop-nudge-r' pathLength='1' d='M84 56L96 68L84 80' />
-                <path class='ln loop-type' style='--d: 0' pathLength='1' d='M124 46H162' />
-                <path class='ln loop-type' style='--d: 1' pathLength='1' d='M124 58H150' />
-                <path class='ln loop-type' style='--d: 2' pathLength='1' d='M124 70H162' />
-                <path class='ln loop-type' style='--d: 3' pathLength='1' d='M124 82H142' />
-              </>
-            )}
-            {step.icon === 'launch' && (
-              <>
-                <path class='ln' pathLength='1' d='M34 12H166V96H34Z M34 28H166' />
-                <circle class='dot loop-blink' cx='154' cy='20' r='4' />
-                <circle class='ring loop-ring' cx='100' cy='62' r='22' />
-                <circle class='fill' cx='100' cy='62' r='22' />
-                <path class='ln ink loop-check' pathLength='1' d='M89 62L97 70L112 54' />
-                <path class='ln' pathLength='1' d='M34 110H166' />
-              </>
-            )}
-            {step.icon === 'support' && (
-              <>
-                <g class='loop-spin'>
-                  <path class='ln' pathLength='1' d='M50 60A50 50 0 0 1 140 30M150 60A50 50 0 0 1 60 90' />
-                  <path class='ln' pathLength='1' d='M139 13L140 30L124 24M61 107L60 90L76 96' />
-                </g>
-                <g class='loop-pulse'>
-                  <circle class='fill' cx='100' cy='60' r='20' />
-                  <path class='ln ink' pathLength='1' d='M91 60H109M100 51V69' />
-                </g>
-              </>
-            )}
-          </svg>
+          <canvas class='icon' data-dither-icon={step.icon} aria-hidden='true' />
 
           <span class='step-num'>{String(i + 1).padStart(2, '0')}</span>
           <h3 class='step-title'>{step.title}</h3>
@@ -226,41 +164,14 @@ const steps = [
     row-gap: 3.5rem;
   }
 
+  /* dithered, animated icon (see scripts/process-icons.ts); dots in paper colour */
   .icon {
+    display: block;
     width: 100%;
     max-width: 11rem;
-    height: auto;
+    aspect-ratio: 5 / 3;
     margin-bottom: 2.25rem;
-    overflow: visible;
-  }
-
-  .icon .ln {
-    fill: none;
-    stroke: var(--paper);
-    stroke-width: 2.5;
-    stroke-linecap: square;
-    stroke-linejoin: miter;
-  }
-
-  .icon .ink {
-    stroke: var(--ink);
-  }
-
-  .icon .fill {
-    fill: var(--paper);
-  }
-
-  .icon .dot {
-    fill: var(--paper);
-  }
-
-  .icon .ring {
-    fill: none;
-    stroke: var(--paper);
-    stroke-width: 2;
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
+    color: var(--paper);
   }
 
   .step-num {
@@ -311,219 +222,9 @@ const steps = [
       transition-delay: calc(var(--i) * 110ms);
     }
 
-    .process.is-armed .icon .ln {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      transition: stroke-dashoffset 1200ms var(--ease-out);
-      transition-delay: calc(250ms + var(--i) * 110ms);
-    }
-
-    .process.is-armed .icon .fill,
-    .process.is-armed .icon .dot {
-      opacity: 0;
-      transition: opacity 500ms ease;
-      transition-delay: calc(600ms + var(--i) * 110ms);
-    }
-
     .process.is-in .step {
       opacity: 1;
       transform: none;
-    }
-
-    .process.is-in .icon .ln {
-      stroke-dashoffset: 0;
-    }
-
-    .process.is-in .icon .fill,
-    .process.is-in .icon .dot {
-      opacity: 1;
-    }
-
-    /* ---- Icon loops: start once the icon has drawn in, pause off-screen ---- */
-    .process.is-in .icon [class*='loop-'],
-    .process.is-in .icon .type-dot {
-      animation-delay: calc(1.8s + var(--i) * 110ms + var(--d, 0) * 220ms);
-      animation-iteration-count: infinite;
-      animation-play-state: paused;
-    }
-
-    .process.is-in.is-playing .icon [class*='loop-'],
-    .process.is-in.is-playing .icon .type-dot {
-      animation-play-state: running;
-    }
-
-    /* 01: typing dots, reply bubble floats */
-    .process.is-in .type-dot {
-      animation-name: typing;
-      animation-duration: 1.4s;
-    }
-
-    .process.is-in .type-dot:nth-of-type(2) {
-      --d: 0.8;
-    }
-
-    .process.is-in .type-dot:nth-of-type(3) {
-      --d: 1.6;
-    }
-
-    .process.is-in .loop-bob {
-      animation-name: bob;
-      animation-duration: 3.4s;
-      animation-timing-function: ease-in-out;
-    }
-
-    /* 02: each block is reviewed in turn */
-    .process.is-in .loop-review {
-      animation-name: review;
-      animation-duration: 3.3s;
-      animation-timing-function: ease-in-out;
-    }
-
-    /* 03: brackets breathe, code lines retype */
-    .process.is-in .loop-nudge-l,
-    .process.is-in .loop-nudge-r {
-      animation-name: nudge;
-      animation-duration: 2.4s;
-      animation-timing-function: ease-in-out;
-    }
-
-    .process.is-in .loop-nudge-l {
-      --dir: -1;
-    }
-
-    .process.is-in .loop-type {
-      animation-name: type;
-      animation-duration: 4s;
-      animation-timing-function: var(--ease-out);
-    }
-
-    /* 04: live ring pulses, check redraws, status light blinks */
-    .process.is-in .loop-ring {
-      animation-name: ring;
-      animation-duration: 2.2s;
-      animation-timing-function: var(--ease-out);
-    }
-
-    .process.is-in .loop-check {
-      animation-name: check;
-      animation-duration: 4.4s;
-      animation-timing-function: var(--ease-out);
-    }
-
-    .process.is-in .loop-blink {
-      animation-name: typing;
-      animation-duration: 2.2s;
-    }
-
-    /* 05: arrows keep turning, the plus beats */
-    .loop-spin {
-      transform-box: view-box;
-      transform-origin: 100px 60px;
-    }
-
-    .process.is-in .loop-spin {
-      animation-name: spin;
-      animation-duration: 9s;
-      animation-timing-function: linear;
-    }
-
-    .loop-pulse {
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-
-    .process.is-in .loop-pulse {
-      animation-name: pulse;
-      animation-duration: 2.25s;
-      animation-timing-function: ease-in-out;
-    }
-
-    @keyframes typing {
-      0%,
-      60%,
-      100% {
-        opacity: 1;
-      }
-      30% {
-        opacity: 0.25;
-      }
-    }
-
-    @keyframes bob {
-      50% {
-        transform: translateY(-5px);
-      }
-    }
-
-    @keyframes review {
-      0%,
-      30%,
-      100% {
-        stroke-width: 2.5;
-      }
-      12% {
-        stroke-width: 5;
-      }
-    }
-
-    @keyframes nudge {
-      50% {
-        transform: translateX(calc(var(--dir, 1) * 4px));
-      }
-    }
-
-    @keyframes type {
-      0% {
-        stroke-dashoffset: 1;
-      }
-      30%,
-      85% {
-        stroke-dashoffset: 0;
-      }
-      100% {
-        stroke-dashoffset: -1;
-      }
-    }
-
-    @keyframes ring {
-      0% {
-        opacity: 0.7;
-        transform: scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: scale(1.7);
-      }
-    }
-
-    @keyframes check {
-      0%,
-      12% {
-        stroke-dashoffset: 1;
-      }
-      35%,
-      100% {
-        stroke-dashoffset: 0;
-      }
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    @keyframes pulse {
-      0%,
-      100% {
-        transform: scale(1);
-      }
-      20% {
-        transform: scale(1.12);
-      }
-      40% {
-        transform: scale(1);
-      }
     }
 
     /* rail fills with scroll where scroll timelines are supported */
@@ -580,6 +281,9 @@ const steps = [
 </style>
 
 <script>
+  import { processIcons } from '../scripts/process-icons';
+  processIcons();
+
   const section = document.querySelector<HTMLElement>('[data-process]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -596,10 +300,5 @@ const steps = [
     );
     io.observe(section.querySelector('.steps') ?? section);
 
-    // run the icon loops only while the section is on screen
-    const playIo = new IntersectionObserver((entries) => {
-      section.classList.toggle('is-playing', entries[0].isIntersecting);
-    });
-    playIo.observe(section);
   }
 </script>

@@ -105,7 +105,7 @@ export function createDither(canvas: HTMLCanvasElement, paint: Painter, opts: Op
           v = v + (1 - v) * wash * (1 - sharp);
           v = 0.5 + (v - 0.5) * (1 + 0.6 * sharp);
         }
-        if (v < 0.97 && v < BAYER[y & 7][x & 7]) ctx.rect(x * cw, y * ch, cw * 0.8, ch * 0.8);
+        if (v < 0.97 && v < BAYER[y & 7][x & 7]) ctx.rect(x * cw, y * ch, cw * 0.85, ch * 0.85);
       }
     ctx.fill();
   };
@@ -115,6 +115,106 @@ export function createDither(canvas: HTMLCanvasElement, paint: Painter, opts: Op
   }).observe(canvas);
 
   return { render, focus };
+}
+
+/* ---- Animated icon sets ---- */
+
+interface IconOptions {
+  width: number;
+  height: number;
+  /** closest ancestor that tracks the cursor for the focus effect */
+  card: string;
+  cell?: number;
+  /** fade each icon in, dot by dot, the first time it scrolls into view */
+  reveal?: boolean;
+}
+
+/**
+ * Wires a set of canvases (each with data-dither-icon naming a scene) so they
+ * animate continuously while on screen, sharpen around the cursor, and show a
+ * single still frame when the visitor prefers reduced motion.
+ * Scenes receive (t seconds, m motion 0..1).
+ */
+export function ditherIcons(
+  canvases: NodeListOf<HTMLCanvasElement>,
+  scenes: Record<string, Painter>,
+  opts: IconOptions
+) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  canvases.forEach((canvas, i) => {
+    const scene = scenes[canvas.dataset.ditherIcon ?? ''];
+    if (!scene) return;
+
+    let reveal = opts.reveal && !reduce ? 0 : 1;
+    const paint: Painter = (g, t, m) => {
+      scene(g, t, m);
+      if (reveal < 1) {
+        // wash toward the background so the dither thins out evenly
+        g.globalAlpha = 1 - reveal;
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, opts.width, opts.height);
+        g.globalAlpha = 1;
+      }
+    };
+
+    const { render, focus } = createDither(canvas, paint, {
+      cell: opts.cell ?? 2,
+      width: opts.width,
+      height: opts.height,
+      wash: fine && !reduce ? 0.07 : 0,
+    });
+
+    if (reduce) {
+      render(0, 0);
+      return;
+    }
+
+    const card = canvas.closest<HTMLElement>(opts.card) ?? canvas;
+    let t = i * 0.37; // offset so icons don't move in lockstep
+    let target = { x: -999, y: -999, amt: 0 };
+    let revealStart = 0;
+    let lastTime = 0;
+    let raf = 0;
+    let visible = false;
+
+    const frame = (now: number) => {
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
+      lastTime = now;
+      t += dt;
+      if (reveal < 1) {
+        if (!revealStart) revealStart = now + i * 120;
+        reveal = Math.min(1, Math.max(0, (now - revealStart) / 1100));
+      }
+      if (focus.x < -500) {
+        focus.x = target.x;
+        focus.y = target.y;
+      }
+      const k = Math.min(1, dt * 10);
+      focus.x += (target.x - focus.x) * k;
+      focus.y += (target.y - focus.y) * k;
+      focus.amt += (target.amt - focus.amt) * Math.min(1, dt * 6);
+      render(t, 1);
+      raf = visible ? requestAnimationFrame(frame) : 0;
+      if (!raf) lastTime = 0;
+    };
+
+    render(t, 1);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(frame);
+    }).observe(canvas);
+
+    if (!fine) return;
+    card.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      target = { x: e.clientX - r.left, y: e.clientY - r.top, amt: 1 };
+    });
+    card.addEventListener('pointerleave', () => {
+      target = { ...target, amt: 0 };
+    });
+  });
 }
 
 /* ---- Small painting helpers shared by scenes ---- */

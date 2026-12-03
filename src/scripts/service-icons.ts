@@ -7,7 +7,7 @@
  *   m  how much motion: 1 while animating, 0 for the still frame shown
  *      when the visitor has reduced motion turned on
  */
-import { createDither, grey, clamp01, ease, lerp, type Painter } from './dither';
+import { ditherIcons, grey, clamp01, ease, lerp, type Painter } from './dither';
 
 type G = CanvasRenderingContext2D;
 
@@ -259,65 +259,10 @@ const care: Painter = (g, t, m) => {
 
 const scenes: Record<string, Painter> = { company, redesign, landing, portfolio, product, care };
 
-/* ---- Wiring: always animating while on screen; the cursor sharpens ---- */
-
-export function serviceIcons(root: ParentNode = document) {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  root.querySelectorAll<HTMLCanvasElement>('canvas[data-dither-icon]').forEach((canvas, i) => {
-    const scene = scenes[canvas.dataset.ditherIcon ?? ''];
-    if (!scene) return;
-    const { render, focus } = createDither(canvas, scene, {
-      cell: 3,
-      width: 160,
-      height: 100,
-      wash: fine && !reduce ? 0.16 : 0,
-    });
-
-    // reduced motion: one calm, complete frame
-    if (reduce) {
-      render(0, 0);
-      return;
-    }
-
-    const card = canvas.closest<HTMLElement>('.svc') ?? canvas;
-    let t = i * 0.37; // offset so the six icons don't move in lockstep
-    let target = { x: -999, y: -999, amt: 0 };
-    let lastTime = 0;
-    let raf = 0;
-    let visible = false;
-
-    const frame = (now: number) => {
-      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
-      lastTime = now;
-      t += dt;
-      const k = Math.min(1, dt * 10);
-      if (focus.x < -500) {
-        focus.x = target.x;
-        focus.y = target.y;
-      }
-      focus.x += (target.x - focus.x) * k;
-      focus.y += (target.y - focus.y) * k;
-      focus.amt += (target.amt - focus.amt) * Math.min(1, dt * 6);
-      render(t, 1);
-      raf = visible ? requestAnimationFrame(frame) : 0;
-      if (!raf) lastTime = 0;
-    };
-
-    render(t, 1);
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !raf) raf = requestAnimationFrame(frame);
-    }).observe(canvas);
-
-    if (!fine) return;
-    card.addEventListener('pointermove', (e) => {
-      const r = canvas.getBoundingClientRect();
-      target = { x: e.clientX - r.left, y: e.clientY - r.top, amt: 1 };
-    });
-    card.addEventListener('pointerleave', () => {
-      target = { ...target, amt: 0 };
-    });
+export function serviceIcons() {
+  ditherIcons(document.querySelectorAll<HTMLCanvasElement>('.svc canvas[data-dither-icon]'), scenes, {
+    width: 160,
+    height: 100,
+    card: '.svc',
   });
 }

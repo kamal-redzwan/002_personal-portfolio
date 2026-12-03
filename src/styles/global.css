@@ -188,6 +188,11 @@ main {
   padding: var(--page-padding-top) 1rem 60px;
 }
 
+/* pages built only from wide sections leave main empty: drop its padding gap */
+main:not(:has(*)) {
+  display: none;
+}
+
 /* ---- Letter wave (structure added by src/scripts/letter-wave.ts) ---- */
 .has-letter-wave {
   position: relative;

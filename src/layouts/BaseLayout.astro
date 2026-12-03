@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
+import WaveField from '../components/WaveField.astro';
 const { pageTitle } = Astro.props;
 ---
 
@@ -27,6 +28,7 @@ const { pageTitle } = Astro.props;
     <main>
       <slot />
     </main>
+    <WaveField />
     <Footer />
   </body>
 </html>

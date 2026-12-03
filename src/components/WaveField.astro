@@ -1,0 +1,37 @@
+---
+/*
+ * Full-width dithered wave band that sits on the paper just above the footer
+ * and melts into it. Moving the pointer over it leaves a trail of ink.
+ */
+---
+
+<div class='wave-field' aria-hidden='true'>
+  <canvas data-wave-field></canvas>
+</div>
+
+<style>
+  .wave-field {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    line-height: 0;
+    /* overlap the footer by a pixel so no hairline of paper shows between */
+    margin-bottom: -1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: clamp(9rem, 16vw, 15rem);
+    color: var(--ink);
+    /* keep vertical scrolling on touch while still tracking the finger */
+    touch-action: pan-y;
+  }
+</style>
+
+<script>
+  import { waveField } from '../scripts/wave-field';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-wave-field]');
+  if (canvas) waveField(canvas);
+</script>

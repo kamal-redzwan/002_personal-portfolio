@@ -166,7 +166,7 @@ const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.")
         get('budget') && `Budget: ${get('budget')}`,
         '',
         get('message'),
-      ].filter((l) => l !== false && l !== 0 && l !== null) as string[];
+      ].filter((l): l is string => typeof l === 'string');
       const body = lines.join('\n');
 
       if (submitter?.dataset.via === 'whatsapp') {

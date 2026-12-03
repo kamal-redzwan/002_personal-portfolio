@@ -15,9 +15,9 @@ const { title, updated, summary } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '');
 
 const pages = [
-  { label: 'Privacy policy', href: '/privacy' },
-  { label: 'Terms of service', href: '/terms' },
-  { label: 'Refund and cancellation', href: '/refund-policy' },
+  { label: 'Privacy policy', href: '/privacy/' },
+  { label: 'Terms of service', href: '/terms/' },
+  { label: 'Refund and cancellation', href: '/refund-policy/' },
 ];
 ---
 
@@ -36,7 +36,7 @@ const pages = [
           {
             pages.map((p) => (
               <li>
-                <a href={p.href} aria-current={path === p.href ? 'page' : undefined}>
+                <a href={p.href} aria-current={path === p.href.replace(/\/$/, '') ? 'page' : undefined}>
                   {p.label}
                 </a>
               </li>

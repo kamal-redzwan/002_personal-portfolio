@@ -14,6 +14,7 @@ interface Props {
     title: string;
     description: string;
     pubDate: Date;
+    updatedDate?: Date;
     author: string;
     category?: string;
   };
@@ -40,6 +41,7 @@ const jsonLd = {
   headline: frontmatter.title,
   description: frontmatter.description,
   datePublished: new Date(frontmatter.pubDate).toISOString(),
+  dateModified: new Date(frontmatter.updatedDate ?? frontmatter.pubDate).toISOString(),
   author: { '@type': 'Person', name: frontmatter.author },
   articleSection: frontmatter.category,
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
@@ -57,7 +59,7 @@ const jsonLd = {
 
   <article class='post' slot='wide'>
     <header class='post-head'>
-      <a class='back' href='/insights'>
+      <a class='back' href='/insights/'>
         <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
           <path d='M12 7H2M2 7L6.5 2.5M2 7L6.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
         </svg>

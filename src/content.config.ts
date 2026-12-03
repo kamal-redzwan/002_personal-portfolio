@@ -9,6 +9,8 @@ const postsCollection = defineCollection({
   schema: z.object({
     title: z.string(),
     pubDate: z.coerce.date(),
+    // set when an article is meaningfully revised; feeds the sitemap's lastmod
+    updatedDate: z.coerce.date().optional(),
     description: z.string(),
     author: z.string(),
     tags: z.array(z.string()),

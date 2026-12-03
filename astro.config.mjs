@@ -30,8 +30,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // thin tag listing pages and redirect stubs stay out of the index
-      filter: (page) => !page.includes('/tags/') && !page.includes('/blog'),
+      // redirect stubs stay out of the index
+      filter: (page) => !page.includes('/blog'),
       serialize(item) {
         const lastmod =
           postDates.get(item.url) ??

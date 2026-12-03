@@ -10,9 +10,75 @@ import Insights from '../components/Insights.astro';
 import Contact from '../components/Contact.astro';
 
 const pageTitle = 'Kamal Redzwan — Web design studio, Ampang';
+const description =
+  'Web design studio in Ampang, Selangor. Company sites, portfolios, products and redesigns for businesses in Malaysia and beyond.';
+
+/*
+ * Structured data: who the studio is, where it works and what it offers, so
+ * search engines can match the site to local searches and the Business Profile.
+ */
+const site = Astro.site!.href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${site}#website`,
+      url: site,
+      name: 'Kamal Redzwan',
+      inLanguage: 'en-MY',
+      publisher: { '@id': `${site}#studio` },
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${site}#studio`,
+      name: 'Kamal Redzwan',
+      description,
+      url: site,
+      logo: new URL('/logo.png', site).href,
+      image: new URL('/og-image.png', site).href,
+      email: 'hey@kamalredzwan.com',
+      telephone: '+60176685658',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Ampang',
+        addressRegion: 'Selangor',
+        addressCountry: 'MY',
+      },
+      areaServed: [
+        { '@type': 'Country', name: 'Malaysia' },
+        { '@type': 'Place', name: 'Klang Valley' },
+      ],
+      founder: { '@id': `${site}#kamal` },
+      sameAs: ['https://github.com/kamal-redzwan', 'https://x.com/kamalredzwan'],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Web design services',
+        itemListElement: [
+          'Company websites',
+          'Redesigns',
+          'Landing pages',
+          'Portfolios',
+          'Product and startup sites',
+          'Care after launch',
+        ].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+      },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${site}#kamal`,
+      name: 'Kamal Redzwan',
+      jobTitle: 'Web designer and developer',
+      url: site,
+      worksFor: { '@id': `${site}#studio` },
+      sameAs: ['https://github.com/kamal-redzwan', 'https://x.com/kamalredzwan'],
+    },
+  ],
+};
 ---
 
-<BaseLayout pageTitle={pageTitle}>
+<BaseLayout pageTitle={pageTitle} description={description}>
+  <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} slot='wide' />
   <Hero slot='wide' />
   <Services slot='wide' />
   <SelectedWork slot='wide' />

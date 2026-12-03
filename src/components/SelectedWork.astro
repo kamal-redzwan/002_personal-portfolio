@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 
 const projects = (await getCollection('projectsCollection')).sort(
   (a, b) => a.data.order - b.data.order
@@ -20,22 +21,22 @@ const projects = (await getCollection('projectsCollection')).sort(
             <a class='work-link' href={`/projects/${project.id}/`}>
               <div class='plate' style={`--tint: ${tint}`}>
                 <div class='plate-scene'>
-                  <img
+                  <Image
                     class='shot shot-desktop'
                     src={cover}
                     alt={coverAlt}
-                    width='1440'
-                    height='900'
+                    widths={[720, 1080, 1440]}
+                    sizes='(max-width: 760px) 112vw, 56vw'
                     loading='lazy'
                     decoding='async'
                   />
                   {coverMobile && (
-                    <img
+                    <Image
                       class='shot shot-mobile'
                       src={coverMobile}
                       alt=''
-                      width='780'
-                      height='1688'
+                      widths={[260, 390, 780]}
+                      sizes='(max-width: 760px) 35vw, 18vw'
                       loading='lazy'
                       decoding='async'
                     />

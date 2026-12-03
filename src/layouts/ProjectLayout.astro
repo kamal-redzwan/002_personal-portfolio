@@ -1,152 +1,509 @@
 ---
+/*
+ * Case study page, styled to match the article pages: back link, large
+ * header with project facts, a readable prose column, a closing project
+ * prompt, related articles and the other projects. Emits CreativeWork
+ * structured data and uses the optimised cover as the social preview.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, getEntries } from 'astro:content';
+import { getImage, Image } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
+import CtaButton from '../components/CtaButton.astro';
+
+interface Props {
+  project: CollectionEntry<'projectsCollection'>;
+}
+
 const { project } = Astro.props;
+const p = project.data;
+
+const pageTitle = `${p.seoTitle ?? p.title} — Kamal Redzwan`;
+
+// social previews need a plain JPEG at a predictable size
+const ogImage = await getImage({ src: p.cover, width: 1200, format: 'jpg' });
+
+const related = p.related.length ? await getEntries(p.related) : [];
+const others = (await getCollection('projectsCollection', ({ id }) => id !== project.id)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: p.title,
+  headline: p.seoTitle ?? p.title,
+  description: p.summary,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  image: new URL(ogImage.src, Astro.site).href,
+  dateCreated: String(p.year),
+  keywords: p.tags.join(', '),
+  creator: { '@type': 'Person', name: 'Kamal Redzwan', url: Astro.site?.href },
+  isBasedOn: p.url,
+};
+
+const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---
 
-<BaseLayout
-  pageTitle={`${project.title} — Kamal Redzwan`}
-  description={project.summary}
-  image={project.cover}
-  imageAlt={project.coverAlt}
->
-  <article class='project'>
-    <a class='backBtn txt-link' href='/#work'>Back to projects</a>
+<BaseLayout pageTitle={pageTitle} description={p.summary} image={ogImage.src} imageAlt={p.coverAlt}>
+  <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} slot='wide' />
 
-    <header class='head'>
-      <p class='num'>{project.number}</p>
-      <h1>{project.title}</h1>
-      <p class='summary'>{project.summary}</p>
-      <dl class='meta'>
+  <article class='project' slot='wide'>
+    <header class='p-head'>
+      <a class='back' href='/#work'>
+        <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
+          <path d='M12 7H2M2 7L6.5 2.5M2 7L6.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
+        </svg>
+        Selected work
+      </a>
+
+      <p class='p-eyebrow'>
+        <span>Case study {p.number}</span>
+        {p.concept && <span class='pill'>Concept</span>}
+      </p>
+      <h1 class='p-title'>{p.title}</h1>
+      <p class='p-lede'>{p.summary}</p>
+
+      <dl class='p-facts'>
         <div>
           <dt>Year</dt>
-          <dd>{project.year}</dd>
+          <dd>{p.year}</dd>
         </div>
         <div>
           <dt>Role</dt>
-          <dd>{project.role}</dd>
+          <dd>{p.role}</dd>
         </div>
         <div>
           <dt>Live site</dt>
           <dd>
-            <a class='txt-link' href={project.url} target='_blank' rel='noopener noreferrer'>
-              {project.url.replace('https://', '')}
-            </a>
+            <a href={p.url} target='_blank' rel='noopener'>{host}</a>
           </dd>
         </div>
+        <div>
+          <dt>Scope</dt>
+          <dd>{p.tags.join(', ')}</dd>
+        </div>
       </dl>
-      <ul class='tags'>
-        {project.tags.map((tag: string) => <li>{tag}</li>)}
-      </ul>
     </header>
 
-    <div class='body'>
-      <slot />
+    <div class='p-body'>
+      <div class='prose'>
+        <slot />
+      </div>
     </div>
+
+    <aside class='p-cta' aria-labelledby='p-cta-title'>
+      <p id='p-cta-title' class='p-cta-title'>
+        Want a site like this?<br /><span>Let’s talk it through.</span>
+      </p>
+      <CtaButton />
+    </aside>
   </article>
+
+  {
+    related.length > 0 && (
+      <section class='more' aria-labelledby='reading-title' slot='wide'>
+        <h2 id='reading-title' class='more-title'>Related reading</h2>
+        <ul role='list' class='reading-list'>
+          {related.map((a) => (
+            <li>
+              <a href={`/insights/${a.id}/`} class='reading-card'>
+                <span class='reading-cat'>{a.data.category}</span>
+                <span class='reading-name'>{a.data.title}</span>
+                <span class='reading-desc'>{a.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class='more' aria-labelledby='work-more-title' slot='wide'>
+    <h2 id='work-more-title' class='more-title'>More work</h2>
+    <ul role='list' class='work-list'>
+      {
+        others.map((o) => (
+          <li>
+            <a href={`/projects/${o.id}/`} class='work-card'>
+              <span class='work-shot' style={`--tint: ${o.data.tint}`}>
+                <Image src={o.data.cover} alt='' widths={[480, 720]} sizes='(max-width: 760px) 100vw, 33vw' loading='lazy' />
+              </span>
+              <span class='work-name'>{o.data.title}</span>
+              <span class='reading-desc'>{o.data.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </BaseLayout>
 
-<style is:global>
-  .project .backBtn {
-    color: var(--txt-clr-dim);
-    font-style: italic;
+<style>
+  .project {
+    padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) 0;
   }
 
-  .project .head h1 {
-    font-size: 2rem;
-    margin-top: 0.5rem;
+  /* ---- Header ---- */
+  .p-head {
+    max-width: 62rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--rule);
   }
 
-  .project .num {
-    font-family: 'Space Mono', monospace;
-    color: var(--txt-clr-dim);
-    margin-top: 1.5rem;
-  }
-
-  .project .summary {
-    margin-top: 0.75rem;
-    opacity: 0.8;
-  }
-
-  .project .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2.5rem;
-    margin-top: 1.5rem;
-  }
-
-  .project .meta dt {
-    font-size: 0.75rem;
-    color: var(--txt-clr-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .project .tags {
-    display: flex;
-    flex-wrap: wrap;
+  .back {
+    display: inline-flex;
+    align-items: center;
     gap: 0.5rem;
-    list-style: none;
-    padding: 0;
-    margin-top: 1.25rem;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      gap 300ms var(--ease-out),
+      color 200ms ease;
   }
 
-  .project .tags li {
+  @media (hover: hover) {
+    .back:hover {
+      gap: 0.8rem;
+      color: var(--ink);
+    }
+  }
+
+  .p-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    font-family: var(--font-mono);
     font-size: 0.75rem;
-    border: 1px solid var(--txt-clr-dim);
-    padding: 0.15rem 0.6rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .pill {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--rule);
     border-radius: 999px;
   }
 
-  .project .body {
-    margin-top: 2rem;
+  .p-title {
+    margin-top: 1.25rem;
+    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
   }
 
-  .project .body h2 {
-    font-size: 1.4rem;
+  .p-lede {
+    margin-top: 1.5rem;
+    max-width: 40rem;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .p-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, auto));
+    justify-content: start;
+    gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
     margin-top: 2.5rem;
   }
 
-  .project .body h3 {
-    font-size: 1.1rem;
-    margin-top: 1.75rem;
+  .p-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
   }
 
-  .project .body p,
-  .project .body ul,
-  .project .body table {
-    margin-top: 1rem;
+  .p-facts dd {
+    margin: 0.35rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    max-width: 18rem;
   }
 
-  .project .body ul {
-    padding-left: 1.25rem;
+  .p-facts a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
-  .project .body li {
-    margin-top: 0.4rem;
+  /* ---- Body ---- */
+  .p-body {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 46rem) 1fr;
+    column-gap: var(--gutter);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
   }
 
-  .project .body img {
+  .prose {
+    grid-column: 2;
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: #2e2c27;
+  }
+
+  .prose :global(> * + *) {
+    margin-top: 1.25em;
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.5em;
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .prose :global(h3) {
+    margin-top: 2em;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .prose :global(h2 + *),
+  .prose :global(h3 + *) {
+    margin-top: 0.75em;
+  }
+
+  .prose :global(strong) {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25em;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.5em;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--ink-soft);
+  }
+
+  .prose :global(a) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    background: rgb(28 27 24 / 0.06);
+    border-radius: 3px;
+  }
+
+  /* screenshots break out a little wider than the text column */
+  .prose :global(p:has(> img)) {
+    margin-block: 2em;
+  }
+
+  .prose :global(img) {
+    display: block;
     width: 100%;
     height: auto;
-    margin-top: 1.25rem;
-    border: 1px solid #2a2a2a;
-    border-radius: 6px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
   }
 
-  .project .body table {
+  .prose :global(table) {
     width: 100%;
     border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
 
-  .project .body td,
-  .project .body th {
+  .prose :global(th),
+  .prose :global(td) {
     text-align: left;
-    padding: 0.6rem 0.75rem 0.6rem 0;
-    border-bottom: 1px solid #2a2a2a;
     vertical-align: top;
+    padding: 0.7rem 1rem 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
   }
 
-  .project .body a {
+  .prose :global(th) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ---- Closing prompt ---- */
+  .p-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    margin: clamp(4rem, 8vw, 6rem) 0 0;
+    padding: clamp(2rem, 4vw, 3rem);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .p-cta-title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .p-cta-title span {
+    color: rgb(242 240 231 / 0.62);
+  }
+
+  .p-cta :global(.cta) {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* ---- Related reading and more work ---- */
+  .more {
+    padding: clamp(4rem, 8vw, 6rem) var(--gutter) 0;
+  }
+
+  .more:last-of-type {
+    padding-bottom: clamp(5rem, 10vw, 8rem);
+  }
+
+  .more-title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .reading-list,
+  .work-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .reading-card,
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .reading-card {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .reading-cat {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .reading-name,
+  .work-name {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
     text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .reading-desc {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .work-shot {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--tint);
+  }
+
+  .work-shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .reading-card:hover .reading-name,
+    .work-card:hover .work-name {
+      text-decoration-color: currentColor;
+    }
+
+    .work-card:hover .work-shot :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .p-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .prose {
+      grid-column: 1;
+      max-width: 46rem;
+    }
+
+    .p-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .prose {
+      font-size: 1.0625rem;
+    }
+
+    .reading-list,
+    .work-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-shot :global(img) {
+      transition: none;
+    }
   }
 </style>

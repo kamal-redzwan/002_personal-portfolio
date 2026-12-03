@@ -1,24 +1,26 @@
 ---
 number: '#003'
 title: 'Aetherion Studio'
+seoTitle: 'Aetherion Studio: architecture studio site concept'
 summary: 'An architecture studio concept landing page built around calm typography, architectural photography, and clear service and project showcases.'
 url: 'https://aetherion.kamalredzwan.com/'
 year: 2026
 role: 'Concept, design and development'
 tags: ['Concept', 'Landing page', 'Architecture', 'Cloudflare']
-cover: '/projects/aetherion/hero-desktop.jpg'
+cover: '../../assets/projects/aetherion/hero-desktop.jpg'
 coverAlt: 'Hero of the Aetherion Studio architecture concept landing page'
-coverMobile: '/projects/aetherion/hero-mobile.jpg'
+coverMobile: '../../assets/projects/aetherion/hero-mobile.jpg'
 tint: '#cdc6b5'
 concept: true
 order: 3
+related: ['landing-page-vs-website', 'pretty-websites-dont-always-sell', 'how-to-choose-a-web-designer-malaysia']
 ---
 
 ## The short version
 
 [aetherion.kamalredzwan.com](https://aetherion.kamalredzwan.com/) is an architecture studio concept landing page. I built it as a study in how a residential, cultural, and hospitality firm can show its work online with clear navigation and plenty of breathing room.
 
-![Desktop hero of the Aetherion Studio concept landing page](/projects/aetherion/hero-desktop.jpg)
+![Desktop hero of the Aetherion Studio concept landing page](../../assets/projects/aetherion/hero-desktop.jpg)
 
 ## The idea
 
@@ -36,13 +38,13 @@ The page opens with a warm off-white canvas, clean sans-serif typography, and th
 
 The Services section pairs a full interior photograph with a numbered, step-through showcase (starting with Interior Design, custom oak joinery, honed stone, and warm daylight). Visitors can click through each discipline one at a time.
 
-![Services showcase pairing interior photography with numbered disciplines](/projects/aetherion/services.jpg)
+![Services showcase pairing interior photography with numbered disciplines](../../assets/projects/aetherion/services.jpg)
 
 ### Selected work built with intention
 
 The Projects section ("Built With Intention") highlights residential, cultural, hospitality, and retreat work in a clean two-column layout. Each entry puts the project photograph on the left and the essential facts on the right: project architect, timeline, location, size, and materials.
 
-![Selected work layout showing Kamo River Courtyard House with specs and photography](/projects/aetherion/projects.jpg)
+![Selected work layout showing Kamo River Courtyard House with specs and photography](../../assets/projects/aetherion/projects.jpg)
 
 ### A direct path to reach out
 
@@ -54,7 +56,7 @@ The page closes with "Start a Conversation", keeping the inquiry step plain and 
 
 **Design for phones as well as big screens.** Prospective clients often check studio links on mobile. The desktop pill bar collapses into a clean circular menu button on narrow screens, and the multi-frame hero stacks vertically so the lead house photograph fills the screen cleanly.
 
-![Mobile view of the Aetherion Studio hero](/projects/aetherion/hero-mobile.jpg)
+![Mobile view of the Aetherion Studio hero](../../assets/projects/aetherion/hero-mobile.jpg)
 
 **Keep it fast on Cloudflare.** Because the site is static and lightweight, it loads quickly without heavy runtime overhead.
 

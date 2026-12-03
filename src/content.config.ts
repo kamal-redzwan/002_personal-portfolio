@@ -1,6 +1,6 @@
 // Import utilities from `astro:content`
 import { glob } from 'astro/loaders';
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { z } from 'astro/zod';
 
 // Define a `type` and `schema` for each collection
@@ -24,23 +24,28 @@ const postsCollection = defineCollection({
 // Case studies shown in the Projects section
 const projectsCollection = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
-  schema: z.object({
+  schema: ({ image }) =>
+    z.object({
     number: z.string(),
     title: z.string(),
+    // fuller page title for search results, e.g. what kind of site it is
+    seoTitle: z.string().optional(),
     summary: z.string(),
     url: z.string().url(),
     year: z.number(),
     role: z.string(),
     tags: z.array(z.string()),
-    cover: z.string(),
+    cover: image(),
     coverAlt: z.string(),
     // Phone screenshot shown alongside the desktop cover in Selected work
-    coverMobile: z.string().optional(),
+    coverMobile: image().optional(),
     // Background colour of the project's tile in Selected work
     tint: z.string().default('#d9d4c7'),
     // Unofficial or self-initiated work; shows a "Concept" pill
     concept: z.boolean().default(false),
     order: z.number().default(0),
+    // articles to suggest on the project page; the articles link back here
+    related: z.array(reference('postsCollection')).default([]),
   }),
 });
 

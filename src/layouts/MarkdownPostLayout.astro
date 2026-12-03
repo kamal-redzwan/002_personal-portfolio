@@ -35,6 +35,11 @@ const others = (await getCollection('postsCollection', ({ id: pid }) => pid !== 
 );
 const related = others.slice(0, 3);
 
+// case studies that list this article as related reading
+const inPractice = (await getCollection('projectsCollection', ({ data }) =>
+  data.related.some((r) => r.id === id)
+)).sort((a, b) => a.data.order - b.data.order);
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -42,7 +47,7 @@ const jsonLd = {
   description: frontmatter.description,
   datePublished: new Date(frontmatter.pubDate).toISOString(),
   dateModified: new Date(frontmatter.updatedDate ?? frontmatter.pubDate).toISOString(),
-  author: { '@type': 'Person', name: frontmatter.author },
+  author: { '@type': 'Person', name: frontmatter.author, url: Astro.site?.href },
   articleSection: frontmatter.category,
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
 };
@@ -107,8 +112,24 @@ const jsonLd = {
   </article>
 
   {
-    related.length > 0 && (
+    (related.length > 0 || inPractice.length > 0) && (
       <section class='related' aria-labelledby='related-title' slot='wide'>
+        {inPractice.length > 0 && (
+          <div class='practice'>
+            <h2 class='related-title'>See it in practice</h2>
+            <ul role='list' class='related-list'>
+              {inPractice.map((p) => (
+                <li>
+                  <a href={`/projects/${p.id}/`} class='related-card'>
+                    <span class='related-cat'>Case study {p.data.number}</span>
+                    <span class='related-name'>{p.data.title}</span>
+                    <span class='related-desc'>{p.data.summary}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <h2 id='related-title' class='related-title'>Keep reading</h2>
         <ul role='list' class='related-list'>
           {related.map((p) => (
@@ -384,6 +405,10 @@ const jsonLd = {
   /* ---- Related ---- */
   .related {
     padding: clamp(4rem, 8vw, 6rem) var(--gutter) clamp(5rem, 10vw, 8rem);
+  }
+
+  .practice {
+    margin-bottom: clamp(3.5rem, 7vw, 5rem);
   }
 
   .related-title {

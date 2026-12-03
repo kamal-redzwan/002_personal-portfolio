@@ -1,16 +1,18 @@
 ---
 number: '#001'
 title: 'Honda Sales Advisor'
+seoTitle: 'Honda Sales Advisor: car sales website case study'
 summary: 'A one-advisor car sales site where buyers can check prices, estimate monthly payments, and book a test drive in a few taps.'
 url: 'https://honda.kamalredzwan.com'
 year: 2026
 role: 'Design, copywriting and development'
 tags: ['Landing page', 'Calculator', 'Booking flow', 'Cloudflare']
-cover: '/projects/honda/hero-desktop.jpg'
+cover: '../../assets/projects/honda/hero-desktop.jpg'
 coverAlt: 'Hero of the Honda Shah Alam website: a white Honda City on a city street at dusk with the Petronas Towers behind it'
-coverMobile: '/projects/honda/hero-mobile.jpg'
+coverMobile: '../../assets/projects/honda/hero-mobile.jpg'
 tint: '#1f2125'
 order: 1
+related: ['landing-page-vs-website', 'whatsapp-on-your-website', 'pretty-websites-dont-always-sell']
 ---
 
 ## The short version
@@ -19,7 +21,7 @@ order: 1
 
 The site is in Malay, because that's the language his customers use. It isn't an official Honda site, and it says so in the footer.
 
-![Desktop hero of the Honda Shah Alam site](/projects/honda/hero-desktop.jpg)
+![Desktop hero of the Honda Shah Alam site](../../assets/projects/honda/hero-desktop.jpg)
 
 ## The problem
 
@@ -40,7 +42,7 @@ A salesperson also loses time answering the same five questions all day. Hakim n
 
 Nine Honda models, each with its official starting price, engine details, and photos from several angles. A buyer can switch between City, WR-V, HR-V, Civic, CR-V, e:N1 and the rest, and see every variant's price in one place.
 
-![Model browser with prices, engine specs and variants](/projects/honda/models.jpg)
+![Model browser with prices, engine specs and variants](../../assets/projects/honda/models.jpg)
 
 ### A monthly payment calculator
 
@@ -48,7 +50,7 @@ Buyers pick a model and variant, then adjust the deposit, loan length (1 to 9 ye
 
 It's an estimate, and the page says that clearly. A button sends the numbers straight to Hakim on WhatsApp, so he starts the conversation already knowing what the buyer has in mind.
 
-![Monthly payment calculator with deposit, loan length and a full cost breakdown](/projects/honda/calculator.jpg)
+![Monthly payment calculator with deposit, loan length and a full cost breakdown](../../assets/projects/honda/calculator.jpg)
 
 ### A five-question model finder
 
@@ -60,7 +62,7 @@ Buyers choose what they want: a test drive at the showroom, a test drive at home
 
 There is nothing extra to maintain on the back end, and the buyer gets a real person confirming the slot.
 
-![Booking form with appointment type, model, date and a live summary card](/projects/honda/booking.jpg)
+![Booking form with appointment type, model, date and a live summary card](../../assets/projects/honda/booking.jpg)
 
 ### Answers to the questions people actually ask
 
@@ -76,9 +78,9 @@ A buying process in six steps, from test drive to after-sales care, and a FAQ co
 
 **Make the phone experience the main one.** Every section was built for a small screen first. Buttons are large, the WhatsApp button is always within reach, and the calculator works with a thumb.
 
-![Hero on a phone](/projects/honda/hero-mobile.jpg)
+![Hero on a phone](../../assets/projects/honda/hero-mobile.jpg)
 
-![Calculator on a phone](/projects/honda/calculator-mobile.jpg)
+![Calculator on a phone](../../assets/projects/honda/calculator-mobile.jpg)
 
 **Keep it fast and findable.** Photos are served in modern formats at sizes that fit the screen, so the first view loads quickly even on mobile data. The site also includes structured data for search engines (dealer details, opening hours and the FAQ), so Google can show Hakim's business details and common answers directly.
 

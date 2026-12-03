@@ -3,7 +3,32 @@ import Header from '../components/Header.astro';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import WaveField from '../components/WaveField.astro';
-const { pageTitle } = Astro.props;
+
+interface Props {
+  pageTitle: string;
+  /* meta description and social preview text */
+  description?: string;
+  /* social preview image, path under /public or absolute URL */
+  image?: string;
+  imageAlt?: string;
+  /* 'article' for insights, 'website' elsewhere */
+  type?: 'website' | 'article';
+  /* keep the page out of search results (404 etc.) */
+  noindex?: boolean;
+}
+
+const {
+  pageTitle,
+  description = 'Web design studio in Ampang, Selangor. Company sites, portfolios, products and redesigns for businesses in Malaysia and beyond.',
+  image = '/og-image.png',
+  imageAlt = 'Kamal Redzwan — Web design studio, Ampang',
+  type = 'website',
+  noindex = false,
+} = Astro.props;
+
+// canonical drops query strings and always uses the production domain
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
 ---
 
 <html lang='en'>
@@ -21,6 +46,32 @@ const { pageTitle } = Astro.props;
     <meta name='theme-color' content='#f2f0e7' />
     <meta name='generator' content={Astro.generator} />
     <title>{pageTitle}</title>
+    <meta name='description' content={description} />
+    {noindex ? <meta name='robots' content='noindex, follow' /> : <link rel='canonical' href={canonical} />}
+    <link rel='sitemap' href='/sitemap-index.xml' />
+
+    <meta property='og:type' content={type} />
+    <meta property='og:site_name' content='Kamal Redzwan' />
+    <meta property='og:title' content={pageTitle} />
+    <meta property='og:description' content={description} />
+    <meta property='og:url' content={canonical} />
+    <meta property='og:image' content={imageUrl} />
+    {
+      image === '/og-image.png' && (
+        <>
+          <meta property='og:image:width' content='1200' />
+          <meta property='og:image:height' content='630' />
+        </>
+      )
+    }
+    <meta property='og:image:alt' content={imageAlt} />
+    <meta property='og:locale' content='en_MY' />
+
+    <meta name='twitter:card' content='summary_large_image' />
+    <meta name='twitter:title' content={pageTitle} />
+    <meta name='twitter:description' content={description} />
+    <meta name='twitter:image' content={imageUrl} />
+    <meta name='twitter:image:alt' content={imageAlt} />
   </head>
   <body>
     <Header />

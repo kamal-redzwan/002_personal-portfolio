@@ -1,0 +1,105 @@
+---
+/* Not-found page. Kept out of the index with noindex; links back to the main routes. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaButton from '../components/CtaButton.astro';
+
+const links = [
+  { label: 'Home', href: '/' },
+  { label: 'Selected work', href: '/#work' },
+  { label: 'Insights', href: '/insights' },
+  { label: 'Contact', href: '/#contact' },
+];
+---
+
+<BaseLayout
+  pageTitle='Page not found — Kamal Redzwan'
+  description='This page does not exist. Head back to the studio homepage, selected work or insights.'
+  noindex
+>
+  <section class='nf' slot='wide' aria-labelledby='nf-title'>
+    <p class='nf-eyebrow'>Error 404</p>
+    <h1 id='nf-title' class='nf-title'>This page wandered off.</h1>
+    <p class='nf-lede'>
+      The link may be old, or the address has a typo. Everything that still exists is one
+      click away.
+    </p>
+
+    <ul class='nf-links' role='list'>
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class='nf-cta'>
+      <CtaButton />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding: clamp(4rem, 12vw, 9rem) var(--gutter) clamp(5rem, 12vw, 9rem);
+    max-width: 62rem;
+  }
+
+  .nf-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .nf-title {
+    margin-top: 1rem;
+    font-size: clamp(2.75rem, 1.6rem + 5vw, 6rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .nf-lede {
+    margin-top: 1.5rem;
+    max-width: 36rem;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+    line-height: 1.45;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .nf-links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .nf-links a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--rule);
+    transition: text-decoration-color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .nf-links a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .nf-cta {
+    margin-top: 2.5rem;
+  }
+</style>

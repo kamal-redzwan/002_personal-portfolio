@@ -3,9 +3,14 @@ import BaseLayout from './BaseLayout.astro';
 const { project } = Astro.props;
 ---
 
-<BaseLayout pageTitle={project.title}>
+<BaseLayout
+  pageTitle={`${project.title} — Kamal Redzwan`}
+  description={project.summary}
+  image={project.cover}
+  imageAlt={project.coverAlt}
+>
   <article class='project'>
-    <a class='backBtn txt-link' href='/#projects'>Back to projects</a>
+    <a class='backBtn txt-link' href='/#work'>Back to projects</a>
 
     <header class='head'>
       <p class='num'>{project.number}</p>

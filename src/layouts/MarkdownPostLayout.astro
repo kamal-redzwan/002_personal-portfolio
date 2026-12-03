@@ -46,7 +46,11 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout pageTitle={`${frontmatter.title} — Kamal Redzwan`}>
+<BaseLayout
+  pageTitle={`${frontmatter.title} — Kamal Redzwan`}
+  description={frontmatter.description}
+  type='article'
+>
   <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} slot='wide' />
 
   <div class='progress' aria-hidden='true' slot='wide'></div>

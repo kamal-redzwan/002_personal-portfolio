@@ -135,7 +135,8 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
 
   .ins-head {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* same columns as .lead so the intro lines up with the post copy */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     column-gap: var(--gutter);
     align-items: end;
     margin-bottom: clamp(3rem, 6vw, 4.5rem);
@@ -171,9 +172,9 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
   /* ---- Lead story ---- */
   .lead {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     column-gap: var(--gutter);
-    align-items: end;
+    align-items: center;
     color: inherit;
     text-decoration: none;
     border-radius: 2px;
@@ -184,8 +185,8 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    aspect-ratio: 5 / 4;
-    padding: clamp(1.25rem, 2.5vw, 2rem);
+    aspect-ratio: 3 / 2;
+    padding: clamp(1rem, 1.8vw, 1.5rem);
     background: var(--ink);
     color: var(--paper);
     overflow: hidden;
@@ -216,7 +217,7 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
   }
 
   .lead-cover-mark {
-    font-size: clamp(2rem, 1rem + 3.6vw, 4.5rem);
+    font-size: clamp(1.75rem, 1rem + 1.8vw, 2.75rem);
     font-weight: 500;
     line-height: 0.98;
     letter-spacing: -0.045em;

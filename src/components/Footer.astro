@@ -20,7 +20,7 @@ const sitemap = [
 
 const socialUrl: Record<string, string> = {
   github: 'https://github.com/',
-  twitter: 'https://x.com/',
+  threads: 'https://www.threads.com/',
 };
 
 const year = new Date().getFullYear();
@@ -59,7 +59,7 @@ const year = new Date().getFullYear();
           socials.map((s) => (
             <li>
               <a href={`${socialUrl[s.platform] ?? `https://www.${s.platform}.com/`}${s.userName}`} target='_blank' rel='noopener'>
-                {s.platform === 'twitter' ? 'X (Twitter)' : s.platform === 'github' ? 'GitHub' : s.platform.charAt(0).toUpperCase() + s.platform.slice(1)}
+                {s.platform === 'github' ? 'GitHub' : s.platform.charAt(0).toUpperCase() + s.platform.slice(1)}
               </a>
             </li>
           ))

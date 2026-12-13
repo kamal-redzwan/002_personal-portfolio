@@ -52,7 +52,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
   <ul class='work-grid' role='list'>
     {
       projects.map((project) => {
-        const { number, title, summary, year, role, tags, url, cover, coverAlt, coverMobile, tint, concept } =
+        const { number, title, summary, year, role, tags, url, cover, coverAlt, coverMobile, concept } =
           project.data;
         const href = `/projects/${project.id}/`;
         const chips = tags.filter((t) => !/concept/i.test(t));
@@ -62,7 +62,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
             class:list={['work-item', { 'is-concept': concept }]}
             data-kind={concept ? 'concept' : 'live'}
             style={`view-transition-name: work-${project.id}`}>
-            <a class='plate' href={href} tabindex='-1' aria-hidden='true' style={`--tint: ${tint}`}>
+            <a class='plate' href={href} tabindex='-1' aria-hidden='true'>
               <div class='plate-scene'>
                 <Image
                   class='shot shot-desktop'
@@ -264,7 +264,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     margin-bottom: calc(var(--stagger) * -1);
   }
 
-  /* ---- Plate: tinted 4:5 tile with the site's own screens ---- */
+  /* ---- Plate: a quiet paper tile holding the site's own screens ---- */
   .plate {
     position: relative;
     display: block;
@@ -272,7 +272,8 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     /* landscape keeps image and credits in one view; the cap guards short, wide windows */
     max-height: 78svh;
     overflow: hidden;
-    background: var(--tint);
+    border: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--ink) 5%, var(--paper));
   }
 
   .plate-scene {
@@ -305,15 +306,15 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     box-shadow: 0 28px 50px -18px rgb(0 0 0 / 0.5);
   }
 
-  /* concepts sit on drafting paper: a faint grid over the tint, like a sheet still on the board */
+  /* concepts sit on drafting paper: a faint grid over the tile, like a sheet still on the board */
   .is-concept .plate::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 0;
     background:
-      linear-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px) 0 0 / 8.333% 6.667%,
-      linear-gradient(90deg, rgb(255 255 255 / 0.14) 1px, transparent 1px) 0 0 / 8.333% 6.667%;
+      linear-gradient(rgb(28 27 24 / 0.07) 1px, transparent 1px) 0 0 / 8.333% 6.667%,
+      linear-gradient(90deg, rgb(28 27 24 / 0.07) 1px, transparent 1px) 0 0 / 8.333% 6.667%;
   }
 
   .plate-stamp {

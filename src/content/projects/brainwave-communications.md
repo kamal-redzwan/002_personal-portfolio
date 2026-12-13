@@ -6,7 +6,7 @@ summary: 'A direct-from-publisher bookstore in Ampang with zone-based pricing, a
 url: 'https://brainwavecommunications.com.my/'
 year: 2026
 role: 'Design, copywriting and development'
-tags: ['E-commerce', 'Publisher bookstore', 'CHIP Collect', 'Cloudflare']
+tags: ['E-commerce', 'Publisher bookstore', 'CHIP payment gateway', 'CMS']
 cover: '../../assets/projects/brainwave/hero-desktop.jpg'
 coverAlt: 'Hero of the Brainwave Communications online bookstore showing the featured book cover'
 coverMobile: '../../assets/projects/brainwave/hero-mobile.jpg'

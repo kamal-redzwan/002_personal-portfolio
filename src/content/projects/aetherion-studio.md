@@ -6,7 +6,7 @@ summary: 'An architecture studio concept landing page built around calm typograp
 url: 'https://aetherion.kamalredzwan.com/'
 year: 2026
 role: 'Concept, design and development'
-tags: ['Concept', 'Landing page', 'Architecture', 'Cloudflare']
+tags: ['Concept', 'Landing page', 'Architecture']
 cover: '../../assets/projects/aetherion/hero-desktop.jpg'
 coverAlt: 'Hero of the Aetherion Studio architecture concept landing page'
 coverMobile: '../../assets/projects/aetherion/hero-mobile.jpg'

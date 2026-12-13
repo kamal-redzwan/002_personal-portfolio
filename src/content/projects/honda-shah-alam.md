@@ -6,11 +6,12 @@ summary: 'A one-advisor car sales site where buyers can check prices, estimate m
 url: 'https://honda.kamalredzwan.com'
 year: 2026
 role: 'Design, copywriting and development'
-tags: ['Landing page', 'Calculator', 'Booking flow', 'Cloudflare']
+tags: ['Landing page', 'Calculator', 'Booking flow']
 cover: '../../assets/projects/honda/hero-desktop.jpg'
 coverAlt: 'Hero of the Honda Shah Alam website: a white Honda City on a city street at dusk with the Petronas Towers behind it'
 coverMobile: '../../assets/projects/honda/hero-mobile.jpg'
 tint: '#1f2125'
+concept: true
 order: 1
 related: ['landing-page-vs-website', 'whatsapp-on-your-website', 'pretty-websites-dont-always-sell']
 ---

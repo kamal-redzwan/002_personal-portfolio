@@ -6,7 +6,7 @@ summary: 'An unofficial concept website made as a proposal for a late-night coff
 url: 'https://cose.kamalredzwan.com/'
 year: 2026
 role: 'Concept, copywriting, design and development'
-tags: ['Concept proposal', 'Coffee shop', 'Local business', 'Cloudflare']
+tags: ['Concept proposal', 'Coffee shop', 'Local business']
 cover: '../../assets/projects/cose/hero-desktop.jpg'
 coverAlt: 'Hero of the COSE. late-night coffee shop concept website in Kg Pandan Dalam, KL'
 coverMobile: '../../assets/projects/cose/hero-mobile.jpg'

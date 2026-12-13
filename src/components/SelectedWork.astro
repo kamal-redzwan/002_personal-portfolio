@@ -1,58 +1,133 @@
 ---
+/*
+ * Selected work: a staggered two-column spread of project plates with full
+ * credits under each. A segmented control splits live client sites from
+ * self-initiated concepts; filtering morphs the grid with a view transition.
+ */
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 
 const projects = (await getCollection('projectsCollection')).sort(
   (a, b) => a.data.order - b.data.order
 );
+
+const live = projects.filter((p) => !p.data.concept);
+const concepts = projects.filter((p) => p.data.concept);
+
+const filters = [
+  { key: 'all', label: 'All work', count: projects.length },
+  { key: 'live', label: 'Live sites', count: live.length },
+  { key: 'concept', label: 'Concepts', count: concepts.length },
+];
+
+const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 ---
 
 <section id='work' class='work' aria-labelledby='work-title'>
-  <h2 id='work-title' class='work-title'>Selected work</h2>
+  <div class='work-head'>
+    <h2 id='work-title' class='work-title'>Selected work</h2>
+    <div class='work-head-side'>
+      <p class='work-intro'>
+        Live sites built for real clients, and concepts I made on my own to show
+        a business what its website could be.
+      </p>
+
+      <div class='seg' role='group' aria-label='Filter projects'>
+        <span class='seg-thumb' aria-hidden='true'></span>
+        {
+          filters.map((f) => (
+            <button
+              type='button'
+              class='seg-btn'
+              data-filter={f.key}
+              aria-pressed={f.key === 'all' ? 'true' : 'false'}>
+              {f.label} <span class='seg-count'>({f.count})</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
 
   <ul class='work-grid' role='list'>
     {
       projects.map((project) => {
-        const { title, summary, year, cover, coverAlt, coverMobile, tint, concept } =
+        const { number, title, summary, year, role, tags, url, cover, coverAlt, coverMobile, tint, concept } =
           project.data;
+        const href = `/projects/${project.id}/`;
+        const chips = tags.filter((t) => !/concept/i.test(t));
 
         return (
-          <li class='work-item'>
-            <a class='work-link' href={`/projects/${project.id}/`}>
-              <div class='plate' style={`--tint: ${tint}`}>
-                <div class='plate-scene'>
+          <li
+            class:list={['work-item', { 'is-concept': concept }]}
+            data-kind={concept ? 'concept' : 'live'}
+            style={`view-transition-name: work-${project.id}`}>
+            <a class='plate' href={href} tabindex='-1' aria-hidden='true' style={`--tint: ${tint}`}>
+              <div class='plate-scene'>
+                <Image
+                  class='shot shot-desktop'
+                  src={cover}
+                  alt={coverAlt}
+                  widths={[720, 1080, 1440]}
+                  sizes='(max-width: 760px) 112vw, 56vw'
+                  loading='lazy'
+                  decoding='async'
+                />
+                {coverMobile && (
                   <Image
-                    class='shot shot-desktop'
-                    src={cover}
-                    alt={coverAlt}
-                    widths={[720, 1080, 1440]}
-                    sizes='(max-width: 760px) 112vw, 56vw'
+                    class='shot shot-mobile'
+                    src={coverMobile}
+                    alt=''
+                    widths={[260, 390, 780]}
+                    sizes='(max-width: 760px) 35vw, 18vw'
                     loading='lazy'
                     decoding='async'
                   />
-                  {coverMobile && (
-                    <Image
-                      class='shot shot-mobile'
-                      src={coverMobile}
-                      alt=''
-                      widths={[260, 390, 780]}
-                      sizes='(max-width: 760px) 35vw, 18vw'
-                      loading='lazy'
-                      decoding='async'
-                    />
-                  )}
-                </div>
+                )}
               </div>
-
-              <div class='caption'>
-                <h3 class='caption-title'>
-                  <span class='caption-name'>{title}</span>
-                  {concept && <span class='pill'>Concept</span>}
-                </h3>
-                <span class='caption-year'>{year}</span>
-                <p class='caption-summary'>{summary}</p>
-              </div>
+              {concept && <span class='plate-stamp'>Concept · unofficial</span>}
             </a>
+
+            <div class='card'>
+              <p class='card-meta'>
+                <span class='status'>
+                  <span class='status-dot' />
+                  {concept ? 'Concept' : 'Live'}
+                </span>
+                <span class='card-num'>{number.replace('#', 'No. ')}</span>
+                <span class='card-year'>{year}</span>
+              </p>
+
+              <h3 class='card-title'>
+                <a href={href}>{title}</a>
+              </h3>
+              <p class='card-role'>{role}</p>
+              <p class='card-summary'>{summary}</p>
+
+              {chips.length > 0 && (
+                <ul class='tags' role='list' aria-label='Project tags'>
+                  {chips.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+              )}
+
+              <div class='actions'>
+                <a class='btn' href={href}>
+                  Read the case study
+                  <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
+                    <path d='M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
+                  </svg>
+                </a>
+                <a class='visit' href={url} target='_blank' rel='noopener'>
+                  {domain(url)}
+                  <svg width='12' height='12' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
+                    <path d='M3.5 10.5L10.5 3.5M10.5 3.5H4.5M10.5 3.5V9.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
+                  </svg>
+                  <span class='sr-only'>(opens in a new tab)</span>
+                </a>
+              </div>
+            </div>
           </li>
         );
       })
@@ -66,39 +141,133 @@ const projects = (await getCollection('projectsCollection')).sort(
     padding: clamp(6rem, 12vw, 10rem) var(--gutter) 0;
   }
 
+  /* ---- Head: title left, intro and filter right ---- */
+  .work-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+    align-items: end;
+    margin-bottom: clamp(3.5rem, 7vw, 5.5rem);
+  }
+
   .work-title {
     font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
     font-weight: 500;
     line-height: 1.05;
     letter-spacing: -0.035em;
-    margin-bottom: clamp(3rem, 6vw, 4.5rem);
   }
 
+  .work-intro {
+    max-width: 30rem;
+    font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  /* ---- Segmented filter with a sliding ink thumb ---- */
+  .seg {
+    position: relative;
+    display: inline-flex;
+    margin-top: 1.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    isolation: isolate;
+  }
+
+  .seg-thumb {
+    position: absolute;
+    z-index: -1;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0;
+    width: var(--w, 0);
+    translate: var(--x, 0) 0;
+    border-radius: 999px;
+    background: var(--ink);
+    opacity: 0;
+  }
+
+  .seg.is-ready .seg-thumb {
+    opacity: 1;
+  }
+
+  /* glide only once the first position is committed, so it never grows in from zero */
+  .seg.is-live .seg-thumb {
+    transition:
+      translate 450ms var(--ease-out),
+      width 450ms var(--ease-out);
+  }
+
+  .seg-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.5rem 0.95rem 0.45rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 250ms ease;
+  }
+
+  .seg-count {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    transition: color 250ms ease;
+  }
+
+  .seg-btn[aria-pressed='true'] {
+    color: var(--paper);
+  }
+
+  .seg-btn[aria-pressed='true'] .seg-count {
+    color: color-mix(in srgb, var(--paper) 62%, transparent);
+  }
+
+  /* before the script measures the thumb, the pressed button fills itself */
+  .seg:not(.is-ready) .seg-btn[aria-pressed='true'] {
+    background: var(--ink);
+  }
+
+  @media (hover: hover) {
+    .seg-btn[aria-pressed='false']:hover .seg-count {
+      color: var(--ink);
+    }
+  }
+
+  /* ---- Grid: staggered editorial spread ---- */
   .work-grid {
     list-style: none;
     padding: 0 0 var(--stagger);
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 2rem;
-    row-gap: clamp(5rem, 14vw, 13rem);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    row-gap: clamp(5rem, 12vw, 11rem);
   }
 
-  /* Right-hand column drops down, as in a staggered editorial spread */
-  .work-item:nth-child(even) {
+  .work-item[hidden] {
+    display: none;
+  }
+
+  /* right-hand column drops down; counted among visible items so filtering keeps the rhythm */
+  .work-item:nth-child(even of :not([hidden])) {
     margin-top: var(--stagger);
     margin-bottom: calc(var(--stagger) * -1);
-  }
-
-  .work-link {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    border-radius: 2px;
   }
 
   /* ---- Plate: tinted 4:5 tile with the site's own screens ---- */
   .plate {
     position: relative;
+    display: block;
     aspect-ratio: 4 / 5;
     overflow: hidden;
     background: var(--tint);
@@ -134,79 +303,234 @@ const projects = (await getCollection('projectsCollection')).sort(
     box-shadow: 0 28px 50px -18px rgb(0 0 0 / 0.5);
   }
 
-  @media (hover: hover) {
-    .work-link:hover .plate-scene {
-      transform: scale(1.03);
-    }
-
-    .work-link:hover .caption-name {
-      text-decoration-color: currentColor;
-    }
+  /* concepts sit on drafting paper: a faint grid over the tint, like a sheet still on the board */
+  .is-concept .plate::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px) 0 0 / 8.333% 6.667%,
+      linear-gradient(90deg, rgb(255 255 255 / 0.14) 1px, transparent 1px) 0 0 / 8.333% 6.667%;
   }
 
-  /* ---- Caption ---- */
-  .caption {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    column-gap: 1rem;
-    align-items: baseline;
-    margin-top: 1.5rem;
-  }
-
-  .caption-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.65rem;
-    font-size: 1.1875rem;
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-  }
-
-  .caption-name {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-    text-decoration-color: transparent;
-    transition: text-decoration-color 200ms ease;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.2rem 0.55rem 0.15rem;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
+  .plate-stamp {
+    position: absolute;
+    top: clamp(0.85rem, 1.6vw, 1.25rem);
+    left: clamp(0.85rem, 1.6vw, 1.25rem);
+    padding: 0.35rem 0.6rem 0.3rem;
+    border: 1px dashed rgb(28 27 24 / 0.5);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    font-weight: 400;
-    line-height: 1.3;
     letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+
+  /* ---- Card: credits under the plate ---- */
+  .card {
+    margin-top: 1.75rem;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--ink-soft);
   }
 
-  .caption-year {
-    font-size: 0.9375rem;
-    color: var(--ink-soft);
+  .card-year {
+    margin-left: auto;
     font-variant-numeric: tabular-nums;
   }
 
-  .caption-summary {
-    grid-column: 1 / -1;
-    max-width: 42ch;
-    margin-top: 0.35rem;
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+  }
+
+  .status-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* a concept isn't live: an outlined dot instead of a solid one */
+  .is-concept .status-dot {
+    background: transparent;
+    border: 1px dashed var(--ink);
+  }
+
+  .card-title {
+    margin-top: 0.9rem;
+    font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.125rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .card-title a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .card-role {
+    margin-top: 0.5rem;
     font-size: 0.9375rem;
-    line-height: 1.5;
     color: var(--ink-soft);
+  }
+
+  .card-summary {
+    max-width: 44ch;
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.55;
     text-wrap: pretty;
+  }
+
+  .tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    margin-top: 1.25rem;
+  }
+
+  .tags li {
+    padding: 0.3rem 0.6rem 0.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--ink-soft);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.95rem;
+    border-radius: 2px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: gap 300ms var(--ease-out);
+  }
+
+  .visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: border-color 200ms ease;
+  }
+
+  .visit svg {
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .work-item:has(.plate:hover, .card-title a:hover, .btn:hover) .plate-scene {
+      transform: scale(1.03);
+    }
+
+    .work-item:has(.plate:hover, .btn:hover) .card-title a,
+    .card-title a:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .btn:hover {
+      gap: 0.9rem;
+    }
+
+    .visit:hover {
+      border-color: var(--ink);
+    }
+
+    .visit:hover svg {
+      transform: translate(2px, -2px);
+    }
   }
 
   @property --drift {
     syntax: '<length>';
     inherits: true;
     initial-value: 0px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* live sites breathe: a soft ring pulses out of the dot */
+    .work-item:not(.is-concept) .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--ink);
+      animation: live-pulse 2.4s var(--ease-out) infinite;
+    }
+
+    @keyframes live-pulse {
+      from {
+        transform: scale(1);
+        opacity: 0.45;
+      }
+      70%,
+      to {
+        transform: scale(3);
+        opacity: 0;
+      }
+    }
+
+    ::view-transition-group(*) {
+      animation-duration: 550ms;
+      animation-timing-function: var(--ease-out);
+    }
   }
 
   /* ---- Scroll-linked motion (progressive: static where unsupported) ---- */
@@ -248,14 +572,79 @@ const projects = (await getCollection('projectsCollection')).sort(
   }
 
   @media (max-width: 760px) {
+    .work-head {
+      grid-template-columns: 1fr;
+      row-gap: 1.25rem;
+    }
+
+    .seg {
+      margin-top: 1.25rem;
+      max-width: 100%;
+    }
+
+    .seg-btn {
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+    }
+
     .work-grid {
       grid-template-columns: 1fr;
       padding-bottom: 0;
-      row-gap: 4rem;
+      row-gap: 4.5rem;
     }
 
-    .work-item:nth-child(even) {
+    .work-item:nth-child(even of :not([hidden])) {
       margin: 0;
     }
   }
 </style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#work');
+
+  if (root) {
+    const seg = root.querySelector<HTMLElement>('.seg')!;
+    const thumb = seg.querySelector<HTMLElement>('.seg-thumb')!;
+    const buttons = [...seg.querySelectorAll<HTMLButtonElement>('.seg-btn')];
+    const items = [...root.querySelectorAll<HTMLElement>('.work-item')];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const placeThumb = () => {
+      const on = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
+      if (!on) return;
+      thumb.style.setProperty('--x', `${on.offsetLeft}px`);
+      thumb.style.setProperty('--w', `${on.offsetWidth}px`);
+    };
+
+    // measure once fonts settle, then hand the fill over to the thumb
+    document.fonts.ready.then(() => {
+      placeThumb();
+      seg.classList.add('is-ready');
+      void thumb.offsetWidth;
+      seg.classList.add('is-live');
+    });
+    new ResizeObserver(placeThumb).observe(seg);
+
+    const apply = (filter: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      items.forEach((item) => {
+        item.hidden = filter !== 'all' && item.dataset.kind !== filter;
+      });
+      placeThumb();
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter!;
+        if (button.getAttribute('aria-pressed') === 'true') return;
+
+        // morph the grid between layouts where the browser can; otherwise just swap
+        if (document.startViewTransition && !reduce.matches) {
+          document.startViewTransition(() => apply(filter));
+        } else {
+          apply(filter);
+        }
+      });
+    });
+  }
+</script>

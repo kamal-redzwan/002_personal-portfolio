@@ -62,14 +62,14 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
             class:list={['work-item', { 'is-concept': concept }]}
             data-kind={concept ? 'concept' : 'live'}
             style={`view-transition-name: work-${project.id}`}>
-            <a class='plate' href={href} tabindex='-1' aria-hidden='true'>
-              <div class='plate-scene'>
+            <div class='plate'>
+              <a class='plate-link' href={href} tabindex='-1' aria-hidden='true'>
                 <Image
                   class='shot shot-desktop'
                   src={cover}
                   alt={coverAlt}
                   widths={[720, 1080, 1440]}
-                  sizes='(max-width: 760px) 64vw, 32vw'
+                  sizes='(max-width: 760px) 100vw, 50vw'
                   loading='lazy'
                   decoding='async'
                 />
@@ -79,24 +79,30 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
                     src={coverMobile}
                     alt=''
                     widths={[260, 390, 780]}
-                    sizes='(max-width: 760px) 24vw, 12vw'
+                    sizes='15vw'
                     loading='lazy'
                     decoding='async'
                   />
                 )}
-              </div>
+              </a>
               {concept && <span class='plate-stamp'>Concept · unofficial</span>}
-            </a>
+            </div>
 
             <div class='card'>
-              <p class='card-meta'>
+              <div class='card-meta'>
                 <span class='status'>
                   <span class='status-dot' />
                   {concept ? 'Concept' : 'Live'}
                 </span>
                 <span class='card-num'>{number.replace('#', 'No. ')}</span>
                 <span class='card-year'>{year}</span>
-              </p>
+                {coverMobile && (
+                  <span class='view' role='group' aria-label={`Preview ${title} on`}>
+                    <button type='button' class='view-btn' data-view='desktop' aria-pressed='true'>Desktop</button>
+                    <button type='button' class='view-btn' data-view='mobile' aria-pressed='false'>Mobile</button>
+                  </span>
+                )}
+              </div>
 
               <h3 class='card-title'>
                 <a href={href}>{title}</a>
@@ -264,60 +270,64 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     margin-bottom: calc(var(--stagger) * -1);
   }
 
-  /* ---- Plate: a quiet paper tile holding the site's own screens ---- */
+  /* ---- Plate: the site's own screen, no backing card ---- */
   .plate {
     position: relative;
-    display: block;
-    aspect-ratio: 4 / 3;
-    /* landscape keeps image and credits in one view; the cap guards short, wide windows */
-    max-height: 78svh;
-    overflow: hidden;
-    border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+    aspect-ratio: 16 / 10;
   }
 
-  /* desktop and phone stand side by side on a shared baseline, neither covering the other */
-  .plate-scene {
+  .plate-link {
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    column-gap: 3%;
-    padding: 0 5% 11%;
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
     transition: transform 900ms var(--ease-out);
   }
 
   .shot {
-    display: block;
-    height: auto;
-    min-width: 0;
-    background: var(--paper);
-    box-shadow: 0 24px 48px -24px rgb(28 27 24 / 0.4);
-  }
-
-  .shot-desktop {
-    flex: 0 0 64%;
-    width: 64%;
-    border-radius: 4px;
-  }
-
-  /* a touch taller than the desktop screen, so the pair reads as two devices */
-  .shot-mobile {
-    flex: 0 0 23%;
-    width: 23%;
-    border-radius: 10px;
-  }
-
-  /* concepts sit on drafting paper: a faint grid over the tile, like a sheet still on the board */
-  .is-concept .plate::before {
-    content: '';
     position: absolute;
+    display: block;
+    max-width: none;
+    transition:
+      opacity 350ms ease,
+      scale 600ms var(--ease-out);
+  }
+
+  /* hairline inset so pale screens still hold an edge against the paper */
+  .shot-desktop {
     inset: 0;
-    z-index: 0;
-    background:
-      linear-gradient(rgb(28 27 24 / 0.07) 1px, transparent 1px) 0 0 / 8.333% 6.667%,
-      linear-gradient(90deg, rgb(28 27 24 / 0.07) 1px, transparent 1px) 0 0 / 8.333% 6.667%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 4px;
+    outline: 1px solid var(--rule);
+    outline-offset: -1px;
+  }
+
+  /* phone view: the mobile screen stands alone, centred in the same frame */
+  .shot-mobile {
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: auto;
+    translate: -50% 0;
+    border-radius: 10px;
+    outline: 1px solid var(--rule);
+    outline-offset: -1px;
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  .work-item[data-view='mobile'] .shot-desktop {
+    opacity: 0;
+    scale: 0.98;
+  }
+
+  .work-item[data-view='mobile'] .shot-mobile {
+    opacity: 1;
+    scale: 1;
   }
 
   .plate-stamp {
@@ -353,8 +363,44 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
   }
 
   .card-year {
-    margin-left: auto;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Desktop / Mobile preview toggle ---- */
+  .view {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 2px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+  }
+
+  .view-btn {
+    padding: 0.3rem 0.65rem 0.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+
+  .view-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  @media (hover: hover) {
+    .view-btn[aria-pressed='false']:hover {
+      color: var(--ink);
+    }
   }
 
   .status {
@@ -482,11 +528,11 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
   }
 
   @media (hover: hover) {
-    .work-item:has(.plate:hover, .card-title a:hover, .btn:hover) .plate-scene {
-      transform: scale(1.03);
+    .work-item:has(.plate-link:hover, .card-title a:hover, .btn:hover) .plate-link {
+      transform: scale(1.015);
     }
 
-    .work-item:has(.plate:hover, .btn:hover) .card-title a,
+    .work-item:has(.plate-link:hover, .btn:hover) .card-title a,
     .card-title a:hover {
       text-decoration-color: currentColor;
     }
@@ -502,12 +548,6 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     .visit:hover svg {
       transform: translate(2px, -2px);
     }
-  }
-
-  @property --drift {
-    syntax: '<length>';
-    inherits: true;
-    initial-value: 0px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -548,26 +588,6 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
         animation-range: entry 0% entry 35%;
       }
 
-      .plate {
-        animation: work-parallax linear both;
-        animation-timeline: view();
-        animation-range: cover;
-      }
-
-      .plate-scene {
-        /* keep the hover scale separate from the scroll-driven drift */
-        translate: 0 var(--drift, 0);
-      }
-
-      @keyframes work-parallax {
-        from {
-          --drift: 20px;
-        }
-        to {
-          --drift: -20px;
-        }
-      }
-
       @keyframes work-reveal {
         from {
           opacity: 0;
@@ -602,6 +622,17 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     .work-item:nth-child(even of :not([hidden])) {
       margin: 0;
     }
+
+    /* phones see the desktop screen only */
+    .view,
+    .shot-mobile {
+      display: none;
+    }
+
+    .work-item[data-view='mobile'] .shot-desktop {
+      opacity: 1;
+      scale: 1;
+    }
   }
 </style>
 
@@ -614,6 +645,15 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     const buttons = [...seg.querySelectorAll<HTMLButtonElement>('.seg-btn')];
     const items = [...root.querySelectorAll<HTMLElement>('.work-item')];
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // per-card Desktop / Mobile preview
+    root.querySelectorAll<HTMLButtonElement>('.view-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest<HTMLElement>('.work-item')!;
+        item.dataset.view = btn.dataset.view!;
+        item.querySelectorAll('.view-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      });
+    });
 
     const placeThumb = () => {
       const on = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');

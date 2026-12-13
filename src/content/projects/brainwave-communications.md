@@ -1,5 +1,5 @@
 ---
-number: '#002'
+number: '#001'
 title: 'Brainwave Communications'
 seoTitle: 'Brainwave Communications: online bookstore case study'
 summary: 'A direct-from-publisher bookstore in Ampang with zone-based pricing, a dedicated book launch page, and online checkout via CHIP Collect.'
@@ -11,7 +11,7 @@ cover: '../../assets/projects/brainwave/hero-desktop.jpg'
 coverAlt: 'Hero of the Brainwave Communications online bookstore showing the featured book cover'
 coverMobile: '../../assets/projects/brainwave/hero-mobile.jpg'
 tint: '#ecc441'
-order: 2
+order: 1
 related: ['shopify-vs-custom-website', 'what-a-website-costs-in-malaysia', 'after-you-pay-a-web-designer']
 ---
 

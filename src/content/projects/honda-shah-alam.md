@@ -1,5 +1,5 @@
 ---
-number: '#001'
+number: '#002'
 title: 'Honda Sales Advisor'
 seoTitle: 'Honda Sales Advisor: car sales website case study'
 summary: 'A one-advisor car sales site where buyers can check prices, estimate monthly payments, and book a test drive in a few taps.'
@@ -12,7 +12,7 @@ coverAlt: 'Hero of the Honda Shah Alam website: a white Honda City on a city str
 coverMobile: '../../assets/projects/honda/hero-mobile.jpg'
 tint: '#1f2125'
 concept: true
-order: 1
+order: 2
 related: ['landing-page-vs-website', 'whatsapp-on-your-website', 'pretty-websites-dont-always-sell']
 ---
 

@@ -69,7 +69,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
                   src={cover}
                   alt={coverAlt}
                   widths={[720, 1080, 1440]}
-                  sizes='(max-width: 760px) 100vw, 50vw'
+                  sizes='(max-width: 760px) 64vw, 32vw'
                   loading='lazy'
                   decoding='async'
                 />
@@ -79,7 +79,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
                     src={coverMobile}
                     alt=''
                     widths={[260, 390, 780]}
-                    sizes='(max-width: 760px) 22vw, 11vw'
+                    sizes='(max-width: 760px) 24vw, 12vw'
                     loading='lazy'
                     decoding='async'
                   />
@@ -276,34 +276,37 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     background: color-mix(in srgb, var(--ink) 5%, var(--paper));
   }
 
+  /* desktop and phone stand side by side on a shared baseline, neither covering the other */
   .plate-scene {
     position: absolute;
-    inset: -5% 0;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    column-gap: 3%;
+    padding: 0 5% 11%;
     transition: transform 900ms var(--ease-out);
   }
 
   .shot {
-    position: absolute;
     display: block;
     height: auto;
-    max-width: none;
+    min-width: 0;
     background: var(--paper);
+    box-shadow: 0 24px 48px -24px rgb(28 27 24 / 0.4);
   }
 
   .shot-desktop {
-    top: 15%;
-    left: 8%;
-    width: 100%;
-    border-radius: 6px;
-    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.45);
+    flex: 0 0 64%;
+    width: 64%;
+    border-radius: 4px;
   }
 
+  /* a touch taller than the desktop screen, so the pair reads as two devices */
   .shot-mobile {
-    top: 34%;
-    right: 7%;
-    width: 21%;
-    border-radius: 14px;
-    box-shadow: 0 28px 50px -18px rgb(0 0 0 / 0.5);
+    flex: 0 0 23%;
+    width: 23%;
+    border-radius: 10px;
   }
 
   /* concepts sit on drafting paper: a faint grid over the tile, like a sheet still on the board */
@@ -558,10 +561,10 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
       @keyframes work-parallax {
         from {
-          --drift: 32px;
+          --drift: 20px;
         }
         to {
-          --drift: -32px;
+          --drift: -20px;
         }
       }
 

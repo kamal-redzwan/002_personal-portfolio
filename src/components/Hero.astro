@@ -1,15 +1,23 @@
 ---
+import CtaButton from './CtaButton.astro';
+
 const name = 'Kamal Redzwan';
 const letters = [...name];
 ---
 
-<section class='hero' aria-labelledby='hero-name'>
+<section class='hero' aria-labelledby='hero-name' data-wa-hide>
   <div class='hero-copy'>
     <canvas class='hero-art' data-skyline role='img' aria-label='Dithered drawing of the Kuala Lumpur skyline'></canvas>
-    <p>
-      Company sites, portfolios, products, and redesigns for businesses in
-      Malaysia and beyond, designed and built in Ampang, Selangor.
-    </p>
+    <div class='hero-pitch'>
+      <p>
+        Websites that bring Malaysian businesses more enquiries. Company sites,
+        landing pages and redesigns, designed and built by one person in Ampang, Selangor.
+      </p>
+      <div class='hero-cta'>
+        <CtaButton event='Get in touch (hero)' />
+        <a class='hero-work' href='#work'>See the work</a>
+      </div>
+    </div>
   </div>
 
   <div class='hero-foot'>
@@ -70,17 +78,36 @@ const letters = [...name];
     display: block;
   }
 
-  .hero-copy p {
+  .hero-pitch {
     grid-column: 2;
     grid-row: 1;
     align-self: start;
     margin-top: clamp(2rem, 10svh, 6rem);
+  }
+
+  .hero-pitch p {
     max-width: 25em;
     font-size: clamp(1.25rem, 1rem + 0.75vw, 1.75rem);
     font-weight: 500;
     line-height: 1.28;
     letter-spacing: -0.015em;
     text-wrap: pretty;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: clamp(1.5rem, 4svh, 2.25rem);
+  }
+
+  .hero-work {
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid currentColor;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
   }
 
   .hero-meta {
@@ -170,7 +197,7 @@ const letters = [...name];
       height: 18rem;
     }
 
-    .hero-copy p {
+    .hero-pitch {
       grid-column: 1;
       grid-row: auto;
       margin-top: 0;

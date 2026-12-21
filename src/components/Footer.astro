@@ -5,18 +5,62 @@
  */
 import CtaButton from './CtaButton.astro';
 import socials from '../data/socials.json';
+import { langFromUrl } from '../i18n';
 
 const EMAIL = 'hey@kamalredzwan.com';
 const WHATSAPP = '60176685658';
 
-const sitemap = [
-  { label: 'Services', href: '/#services' },
-  { label: 'Our Work', href: '/#work' },
-  { label: 'About', href: '/#about' },
-  { label: 'Process', href: '/#process' },
-  { label: 'FAQ', href: '/#faq' },
-  { label: 'Insights', href: '/insights/' },
-];
+const lang = langFromUrl(Astro.url);
+
+const sitemaps: Record<typeof lang, { label: string; href: string; lang?: string }[]> = {
+  en: [
+    { label: 'Services', href: '/#services' },
+    { label: 'Our Work', href: '/#work' },
+    { label: 'About', href: '/#about' },
+    { label: 'Process', href: '/#process' },
+    { label: 'FAQ', href: '/#faq' },
+    { label: 'Insights', href: '/insights/' },
+    { label: 'Bahasa Melayu', href: '/ms/', lang: 'ms' },
+  ],
+  ms: [
+    { label: 'Perkhidmatan', href: '/ms/#perkhidmatan' },
+    { label: 'Hasil kerja', href: '/ms/#hasil-kerja' },
+    { label: 'Proses', href: '/ms/#proses' },
+    { label: 'Soalan lazim', href: '/ms/#soalan' },
+    { label: 'Artikel', href: '/ms/artikel/' },
+    { label: 'English', href: '/', lang: 'en' },
+  ],
+};
+const sitemap = sitemaps[lang];
+
+const t = {
+  en: {
+    line: "Have a website in mind? Let's make it work for your business.",
+    sitemap: 'Sitemap',
+    contact: 'Contact',
+    elsewhere: 'Elsewhere',
+    studio: 'Studio',
+    studioText: 'Working with clients across Malaysia',
+    legal: 'Legal',
+    privacy: 'Privacy',
+    terms: 'Terms',
+    refunds: 'Refunds',
+    top: 'Back to top ↑',
+  },
+  ms: {
+    line: 'Ada idea laman web? Mari jadikan ia berkesan untuk perniagaan anda.',
+    sitemap: 'Peta laman',
+    contact: 'Hubungi',
+    elsewhere: 'Media sosial',
+    studio: 'Studio',
+    studioText: 'Bekerja dengan pelanggan di seluruh Malaysia',
+    legal: 'Undang-undang',
+    privacy: 'Privasi',
+    terms: 'Terma',
+    refunds: 'Bayaran balik',
+    top: 'Ke atas ↑',
+  },
+}[lang];
 
 const socialUrl: Record<string, string> = {
   github: 'https://github.com/',
@@ -26,26 +70,34 @@ const socialUrl: Record<string, string> = {
 const year = new Date().getFullYear();
 ---
 
-<footer class='site-footer'>
+<footer class='site-footer' data-wa-hide>
   <div class='f-top'>
-    <p class='f-line'>Have a website in mind? Let's make it work for your business.</p>
-    <div class='f-cta'><CtaButton /></div>
+    <p class='f-line'>{t.line}</p>
+    <div class='f-cta'>
+      {
+        lang === 'ms' ? (
+          <CtaButton href='/ms/#hubungi' label='Hubungi saya' event='Get in touch (footer ms)' />
+        ) : (
+          <CtaButton event='Get in touch (footer)' />
+        )
+      }
+    </div>
   </div>
 
   <div class='f-cols'>
-    <nav aria-label='Footer'>
-      <p class='f-label'>Sitemap</p>
+    <nav aria-label={t.sitemap}>
+      <p class='f-label'>{t.sitemap}</p>
       <ul role='list'>
-        {sitemap.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {sitemap.map((l) => <li><a href={l.href} lang={l.lang} hreflang={l.lang}>{l.label}</a></li>)}
       </ul>
     </nav>
 
     <div>
-      <p class='f-label'>Contact</p>
+      <p class='f-label'>{t.contact}</p>
       <ul role='list'>
-        <li><a href={`mailto:${EMAIL}`}>Email</a></li>
+        <li><a href={`mailto:${EMAIL}`} data-umami-event='Email link (footer)'>{lang === 'ms' ? 'E-mel' : 'Email'}</a></li>
         <li>
-          <a href={`https://wa.me/${WHATSAPP}`} target='_blank' rel='noopener'>
+          <a href={`https://wa.me/${WHATSAPP}`} target='_blank' rel='noopener' data-umami-event='WhatsApp link (footer)'>
             WhatsApp
           </a>
         </li>
@@ -53,7 +105,7 @@ const year = new Date().getFullYear();
     </div>
 
     <div>
-      <p class='f-label'>Elsewhere</p>
+      <p class='f-label'>{t.elsewhere}</p>
       <ul role='list'>
         {
           socials.map((s) => (
@@ -68,8 +120,8 @@ const year = new Date().getFullYear();
     </div>
 
     <div>
-      <p class='f-label'>Studio</p>
-      <p class='f-text'>Ampang, Selangor<br />Working with clients across Malaysia</p>
+      <p class='f-label'>{t.studio}</p>
+      <p class='f-text'>Ampang, Selangor<br />{t.studioText}</p>
     </div>
   </div>
 
@@ -81,12 +133,12 @@ const year = new Date().getFullYear();
 
   <div class='f-bottom'>
     <span>© {year} Kamal Redzwan Studio · SSM 202603333994 (003918751-T)</span>
-    <nav class='f-legal' aria-label='Legal'>
-      <a href='/privacy/'>Privacy</a>
-      <a href='/terms/'>Terms</a>
-      <a href='/refund-policy/'>Refunds</a>
+    <nav class='f-legal' aria-label={t.legal}>
+      <a href='/privacy/'>{t.privacy}</a>
+      <a href='/terms/'>{t.terms}</a>
+      <a href='/refund-policy/'>{t.refunds}</a>
     </nav>
-    <a href='#' class='f-top-link'>Back to top ↑</a>
+    <a href='#' class='f-top-link'>{t.top}</a>
   </div>
 </footer>
 

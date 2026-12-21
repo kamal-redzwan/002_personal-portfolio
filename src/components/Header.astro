@@ -1,13 +1,23 @@
 ---
 import Logo from './Logo.astro';
 import CtaButton from './CtaButton.astro';
+import { langFromUrl } from '../i18n';
 
-const links = [
-  { label: 'Services', href: '/#services' },
-  { label: 'Our Work', href: '/#work' },
-  { label: 'Insights', href: '/insights/' },
-  { label: 'About', href: '/#about' },
-];
+const lang = langFromUrl(Astro.url);
+const links = {
+  en: [
+    { label: 'Services', href: '/#services' },
+    { label: 'Our Work', href: '/#work' },
+    { label: 'Insights', href: '/insights/' },
+    { label: 'About', href: '/#about' },
+  ],
+  ms: [
+    { label: 'Perkhidmatan', href: '/ms/#perkhidmatan' },
+    { label: 'Hasil kerja', href: '/ms/#hasil-kerja' },
+    { label: 'Artikel', href: '/ms/artikel/' },
+    { label: 'Soalan', href: '/ms/#soalan' },
+  ],
+}[lang];
 ---
 
 <header class='site-header'>
@@ -15,7 +25,7 @@ const links = [
     <Logo />
   </div>
 
-  <nav class='primary-nav' aria-label='Primary'>
+  <nav class='primary-nav' aria-label={lang === 'ms' ? 'Utama' : 'Primary'}>
     <ul>
       {
         links.map((link) => (
@@ -28,7 +38,13 @@ const links = [
   </nav>
 
   <div class='cta'>
-    <CtaButton />
+    {
+      lang === 'ms' ? (
+        <CtaButton href='/ms/#hubungi' label='Hubungi saya' event='Get in touch (header ms)' />
+      ) : (
+        <CtaButton event='Get in touch (header)' />
+      )
+    }
   </div>
 </header>
 
@@ -85,6 +101,27 @@ const links = [
   .cta {
     grid-area: nav;
     justify-self: end;
+  }
+
+  /* below this width the menu no longer fits beside the button in the right
+     half, so menu and button sit side by side at the right instead */
+  @media (max-width: 1200px) and (min-width: 761px) {
+    .site-header {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'brand nav cta';
+    }
+
+    .primary-nav {
+      justify-content: flex-end;
+    }
+
+    .primary-nav ul {
+      gap: 1.5rem;
+    }
+
+    .cta {
+      grid-area: cta;
+    }
   }
 
   @media (max-width: 760px) {

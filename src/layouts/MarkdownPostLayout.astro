@@ -8,6 +8,8 @@ import type { MarkdownHeading } from 'astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import CtaButton from '../components/CtaButton.astro';
+import { services, serviceHref } from '../data/services';
+import { categoryLabel, dateFormat, paths, type Lang } from '../i18n';
 
 interface Props {
   frontmatter: {
@@ -18,27 +20,88 @@ interface Props {
     author: string;
     category?: string;
   };
+  /* the article's own id (its URL slug) */
   id: string;
   headings: MarkdownHeading[];
   readTime: number;
+  lang?: Lang;
+  /* the English original's id; the same as id for English articles */
+  enId?: string;
+  /* the same article in the other language, if translated */
+  alternate?: string;
 }
 
-const { frontmatter, id, headings, readTime } = Astro.props;
-const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const { frontmatter, id, headings, readTime, lang = 'en', enId = id, alternate } = Astro.props;
+const fmt = dateFormat(lang);
 const toc = headings.filter((h) => h.depth === 2);
+const cat = (c?: string) => (c ? categoryLabel[lang][c] ?? c : undefined);
 
-// related reading: same topic first, then newest
-const others = (await getCollection('postsCollection', ({ id: pid }) => pid !== id)).sort(
-  (a, b) =>
-    Number(b.data.category === frontmatter.category) - Number(a.data.category === frontmatter.category) ||
-    b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-const related = others.slice(0, 3);
+const t = {
+  en: {
+    back: 'Insights',
+    minRead: 'min read',
+    by: 'By',
+    toc: 'In this article',
+    ctaTitle: 'Planning a website?',
+    ctaSub: 'Let’s talk it through.',
+    services: 'Related services',
+    practice: 'See it in practice',
+    caseStudy: 'Case study',
+    keep: 'Keep reading',
+    switchLabel: 'Baca dalam Bahasa Melayu',
+    titleSuffix: 'Kamal Redzwan',
+  },
+  ms: {
+    back: 'Artikel',
+    minRead: 'minit bacaan',
+    by: 'Oleh',
+    toc: 'Dalam artikel ini',
+    ctaTitle: 'Merancang laman web?',
+    ctaSub: 'Mari kita bincang.',
+    services: 'Perkhidmatan berkaitan',
+    practice: 'Lihat contohnya',
+    caseStudy: 'Kajian kes',
+    keep: 'Bacaan seterusnya',
+    switchLabel: 'Read in English',
+    titleSuffix: 'Kamal Redzwan',
+  },
+}[lang];
+
+// related reading: same topic first, then newest; Malay articles take their
+// date and topic from the English original
+const enPosts = await getCollection('postsCollection');
+const enById = new Map(enPosts.map((p) => [p.id, p]));
+const candidates =
+  lang === 'en'
+    ? enPosts.map((p) => ({ id: p.id, title: p.data.title, description: p.data.description, en: p }))
+    : (await getCollection('postsMsCollection')).map((p) => ({
+        id: p.id,
+        title: p.data.title,
+        description: p.data.description,
+        en: enById.get(p.data.en.id)!,
+      }));
+const related = candidates
+  .filter((p) => p.id !== id)
+  .sort(
+    (a, b) =>
+      Number(b.en.data.category === frontmatter.category) - Number(a.en.data.category === frontmatter.category) ||
+      b.en.data.pubDate.valueOf() - a.en.data.pubDate.valueOf()
+  )
+  .slice(0, 3);
 
 // case studies that list this article as related reading
-const inPractice = (await getCollection('projectsCollection', ({ data }) =>
-  data.related.some((r) => r.id === id)
-)).sort((a, b) => a.data.order - b.data.order);
+const msProjects = lang === 'ms' ? await getCollection('projectsMsCollection') : [];
+const inPractice = (await getCollection('projectsCollection', ({ data }) => data.related.some((r) => r.id === enId)))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => {
+    const ms = msProjects.find((m) => m.data.en.id === p.id);
+    return lang === 'ms' && ms
+      ? { href: paths.project('ms', ms.id), number: p.data.number, title: ms.data.title, summary: ms.data.summary }
+      : { href: paths.project('en', p.id), number: p.data.number, title: p.data.title, summary: p.data.summary };
+  });
+
+// service pages that list this article as related reading
+const relatedServices = services.filter((s) => s.articles.includes(enId));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -49,14 +112,17 @@ const jsonLd = {
   dateModified: new Date(frontmatter.updatedDate ?? frontmatter.pubDate).toISOString(),
   author: { '@type': 'Person', name: frontmatter.author, url: Astro.site?.href },
   articleSection: frontmatter.category,
+  inLanguage: lang === 'ms' ? 'ms-MY' : 'en-MY',
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
 };
 ---
 
 <BaseLayout
-  pageTitle={`${frontmatter.title} — Kamal Redzwan`}
+  pageTitle={`${frontmatter.title} — ${t.titleSuffix}`}
   description={frontmatter.description}
   type='article'
+  lang={lang}
+  alternates={alternate ? { [lang]: Astro.url.pathname, [lang === 'en' ? 'ms' : 'en']: alternate } : undefined}
 >
   <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} slot='wide' />
 
@@ -64,29 +130,30 @@ const jsonLd = {
 
   <article class='post' slot='wide'>
     <header class='post-head'>
-      <a class='back' href='/insights/'>
+      <a class='back' href={paths.insights[lang]}>
         <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
           <path d='M12 7H2M2 7L6.5 2.5M2 7L6.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
         </svg>
-        Insights
+        {t.back}
       </a>
+      {alternate && <a class='lang-switch' href={alternate} hreflang={lang === 'en' ? 'ms' : 'en'}>{t.switchLabel}</a>}
 
       <p class='post-meta'>
-        {frontmatter.category && <span>{frontmatter.category}</span>}
+        {frontmatter.category && <span>{cat(frontmatter.category)}</span>}
         <time datetime={new Date(frontmatter.pubDate).toISOString()}>{fmt.format(new Date(frontmatter.pubDate))}</time>
-        <span>{readTime} min read</span>
+        <span>{readTime} {t.minRead}</span>
       </p>
 
       <h1 class='post-title'>{frontmatter.title}</h1>
       <p class='post-lede'>{frontmatter.description}</p>
-      <p class='post-byline'>By {frontmatter.author}, Ampang</p>
+      <p class='post-byline'>{t.by} {frontmatter.author}, Ampang</p>
     </header>
 
     <div class='post-grid'>
       {
         toc.length > 1 && (
-          <nav class='toc' aria-label='In this article'>
-            <p class='toc-label'>In this article</p>
+          <nav class='toc' aria-label={t.toc}>
+            <p class='toc-label'>{t.toc}</p>
             <ol role='list'>
               {toc.map((h) => (
                 <li>
@@ -105,9 +172,25 @@ const jsonLd = {
 
     <aside class='post-cta' aria-labelledby='post-cta-title'>
       <p id='post-cta-title' class='post-cta-title'>
-        Planning a website?<br /><span>Let’s talk it through.</span>
+        {t.ctaTitle}<br /><span>{t.ctaSub}</span>
       </p>
-      <CtaButton />
+      {
+        relatedServices.length > 0 && (
+          <p class='post-cta-services'>
+            <span>{t.services}</span>
+            {relatedServices.map((s) => (
+              <a href={serviceHref(s, lang)}>{s[lang].name}</a>
+            ))}
+          </p>
+        )
+      }
+      {
+        lang === 'ms' ? (
+          <CtaButton href='/ms/#hubungi' label='Hubungi saya' event='Get in touch (article ms)' />
+        ) : (
+          <CtaButton event='Get in touch (article)' />
+        )
+      }
     </aside>
   </article>
 
@@ -116,28 +199,28 @@ const jsonLd = {
       <section class='related' aria-labelledby='related-title' slot='wide'>
         {inPractice.length > 0 && (
           <div class='practice'>
-            <h2 class='related-title'>See it in practice</h2>
+            <h2 class='related-title'>{t.practice}</h2>
             <ul role='list' class='related-list'>
               {inPractice.map((p) => (
                 <li>
-                  <a href={`/projects/${p.id}/`} class='related-card'>
-                    <span class='related-cat'>Case study {p.data.number}</span>
-                    <span class='related-name'>{p.data.title}</span>
-                    <span class='related-desc'>{p.data.summary}</span>
+                  <a href={p.href} class='related-card'>
+                    <span class='related-cat'>{t.caseStudy} {p.number}</span>
+                    <span class='related-name'>{p.title}</span>
+                    <span class='related-desc'>{p.summary}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </div>
         )}
-        <h2 id='related-title' class='related-title'>Keep reading</h2>
+        <h2 id='related-title' class='related-title'>{t.keep}</h2>
         <ul role='list' class='related-list'>
           {related.map((p) => (
             <li>
-              <a href={`/insights/${p.id}/`} class='related-card'>
-                <span class='related-cat'>{p.data.category}</span>
-                <span class='related-name'>{p.data.title}</span>
-                <span class='related-desc'>{p.data.description}</span>
+              <a href={paths.article(lang, p.id)} class='related-card'>
+                <span class='related-cat'>{cat(p.en.data.category)}</span>
+                <span class='related-name'>{p.title}</span>
+                <span class='related-desc'>{p.description}</span>
               </a>
             </li>
           ))}
@@ -181,6 +264,20 @@ const jsonLd = {
     max-width: 62rem;
     padding-bottom: clamp(2.5rem, 5vw, 4rem);
     border-bottom: 1px solid var(--rule);
+  }
+
+  .lang-switch {
+    float: right;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .lang-switch:hover {
+    color: var(--ink);
   }
 
   .back {
@@ -394,6 +491,37 @@ const jsonLd = {
 
   .post-cta-title span {
     color: rgb(242 240 231 / 0.62);
+  }
+
+  .post-cta-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    order: 3;
+    flex-basis: 100%;
+    font-size: 0.9375rem;
+  }
+
+  .post-cta-services span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(242 240 231 / 0.62);
+    align-self: center;
+  }
+
+  .post-cta-services a {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .post-cta a:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 3px;
   }
 
   /* the shared button is ink; invert it on the dark panel */

@@ -1,20 +1,25 @@
 ---
 import { getCollection, render } from 'astro:content';
 import MarkdownPostLayout from '../../layouts/MarkdownPostLayout.astro';
+import { paths } from '../../i18n';
 
 export async function getStaticPaths() {
   const blogEntries = await getCollection('postsCollection');
-  return blogEntries.map((blog) => ({
-    params: { slug: blog.id },
-    props: { blog },
-  }));
+  const translations = await getCollection('postsMsCollection');
+  return blogEntries.map((blog) => {
+    const ms = translations.find((t) => t.data.en.id === blog.id);
+    return {
+      params: { slug: blog.id },
+      props: { blog, alternate: ms && paths.article('ms', ms.id) },
+    };
+  });
 }
 
-const { blog } = Astro.props;
+const { blog, alternate } = Astro.props;
 const { Content, headings } = await render(blog);
 const readTime = Math.max(1, Math.round((blog.body ?? '').split(/\s+/).length / 220));
 ---
 
-<MarkdownPostLayout frontmatter={blog.data} id={blog.id} headings={headings} readTime={readTime}>
+<MarkdownPostLayout frontmatter={blog.data} id={blog.id} headings={headings} readTime={readTime} alternate={alternate}>
   <Content />
 </MarkdownPostLayout>

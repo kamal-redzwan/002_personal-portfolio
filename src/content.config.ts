@@ -49,8 +49,36 @@ const projectsCollection = defineCollection({
   }),
 });
 
+// Malay translations of the articles, served at /ms/artikel/<file name>/.
+// `en` names the English original; dates, category and pinning come from it.
+const postsMsCollection = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blogs-ms' }),
+  schema: z.object({
+    en: reference('postsCollection'),
+    title: z.string(),
+    description: z.string(),
+  }),
+});
+
+// Malay translations of the case studies, served at /ms/projek/<file name>/.
+// Images, links, dates and ordering come from the English original.
+const projectsMsCollection = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects-ms' }),
+  schema: z.object({
+    en: reference('projectsCollection'),
+    title: z.string(),
+    seoTitle: z.string().optional(),
+    summary: z.string(),
+    role: z.string(),
+    tags: z.array(z.string()),
+    coverAlt: z.string(),
+  }),
+});
+
 // Export a single `collections` object to register your collection(s)
 export const collections = {
   postsCollection,
   projectsCollection,
+  postsMsCollection,
+  projectsMsCollection,
 };

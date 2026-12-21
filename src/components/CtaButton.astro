@@ -3,12 +3,14 @@
 interface Props {
   href?: string;
   label?: string;
+  /* Umami event name recorded when the button is clicked */
+  event?: string;
 }
 
-const { href = '/#contact', label = 'Get in touch' } = Astro.props;
+const { href = '/#contact', label = 'Get in touch', event = 'Get in touch' } = Astro.props;
 ---
 
-<a class='cta' href={href}>
+<a class='cta' href={href} data-umami-event={event}>
   <span>{label}</span>
   <span class='cta-arrow' aria-hidden='true'>
     <span class='cta-arrow-clip'>

@@ -1,0 +1,12 @@
+---
+import ServiceLayout from '../../../layouts/ServiceLayout.astro';
+import { services } from '../../../data/services';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.ms.slug }, props: { service } }));
+}
+
+const { service } = Astro.props;
+---
+
+<ServiceLayout service={service} lang='ms' />

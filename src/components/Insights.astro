@@ -5,6 +5,7 @@
  * hovering a row slides its summary open.
  */
 import { getCollection } from 'astro:content';
+import { categoryLabel, dateFormat, langFromUrl, paths } from '../i18n';
 
 interface Props {
   /** 'page' renders the heading as the page's h1 and drops the "All articles" link. */
@@ -15,12 +16,53 @@ const { variant = 'home' } = Astro.props;
 const isPage = variant === 'page';
 const Heading = isPage ? 'h1' : 'h2';
 
-const posts = (await getCollection('postsCollection', ({ data }) => !!data.category)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const lang = langFromUrl(Astro.url);
+
+/*
+ * One list shape for both languages. Malay articles take their date, topic
+ * and pinning from the English original.
+ */
+const enPosts = await getCollection('postsCollection', ({ data }) => !!data.category);
+const source =
+  lang === 'en'
+    ? enPosts.map((p) => ({ id: p.id, title: p.data.title, description: p.data.description, body: p.body, data: p.data }))
+    : (await getCollection('postsMsCollection')).flatMap((m) => {
+        const en = enPosts.find((p) => p.id === m.data.en.id);
+        return en ? [{ id: m.id, title: m.data.title, description: m.data.description, body: m.body, data: en.data }] : [];
+      });
+const posts = source.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const readTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).length / 220));
-const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmt = dateFormat(lang, 'short');
+const cat = (c: string) => categoryLabel[lang][c] ?? c;
+const href = (id: string) => paths.article(lang, id);
+
+const t = {
+  en: {
+    title: 'Insights',
+    intro: 'Plain-English notes on websites, costs and the small tools that save a business hours. No jargon, no hype.',
+    start: 'Start here',
+    latest: 'Latest',
+    minRead: 'min read',
+    min: 'min',
+    read: 'Read the article',
+    filter: 'Filter by topic',
+    all: 'All',
+    allArticles: 'All articles',
+  },
+  ms: {
+    title: 'Artikel',
+    intro: 'Nota ringkas tentang laman web, kos dan alat kecil yang menjimatkan masa perniagaan. Tanpa jargon, tanpa gembar-gembur.',
+    start: 'Mula di sini',
+    latest: 'Terkini',
+    minRead: 'minit bacaan',
+    min: 'minit',
+    read: 'Baca artikel',
+    filter: 'Tapis mengikut topik',
+    all: 'Semua',
+    allArticles: 'Semua artikel',
+  },
+}[lang];
 
 // the pinned post leads; otherwise the newest
 const leadIndex = Math.max(0, posts.findIndex((p) => p.data.pinned));
@@ -32,30 +74,27 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
 
 <section id='insights' class:list={['insights', { 'is-page': isPage }]} aria-labelledby='insights-title'>
   <div class='ins-head'>
-    <Heading id='insights-title' class='ins-title'>Insights</Heading>
-    <p class='ins-intro'>
-      Plain-English notes on websites, costs and the small tools that save a
-      business hours. No jargon, no hype.
-    </p>
+    <Heading id='insights-title' class='ins-title'>{t.title}</Heading>
+    <p class='ins-intro'>{t.intro}</p>
   </div>
 
   {
     lead && (
-      <a class='lead' href={`/insights/${lead.id}/`}>
+      <a class='lead' href={href(lead.id)}>
         <div class='lead-cover' aria-hidden='true'>
           <span class='lead-cover-cat'>No. 01 · Kamal Redzwan</span>
-          <span class='lead-cover-mark'>{lead.data.category}.</span>
-          <span class='lead-cover-meta'>{lead.data.pinned ? 'Start here' : 'Latest'} · {readTime(lead.body)} min read</span>
+          <span class='lead-cover-mark'>{cat(lead.data.category!)}.</span>
+          <span class='lead-cover-meta'>{lead.data.pinned ? t.start : t.latest} · {readTime(lead.body)} {t.minRead}</span>
         </div>
         <div class='lead-copy'>
           <p class='meta'>
-            <span>{lead.data.category}</span>
+            <span>{cat(lead.data.category!)}</span>
             <time datetime={lead.data.pubDate.toISOString()}>{fmt.format(lead.data.pubDate)}</time>
           </p>
-          <h3 class='lead-title'>{lead.data.title}</h3>
-          <p class='lead-desc'>{lead.data.description}</p>
+          <h3 class='lead-title'>{lead.title}</h3>
+          <p class='lead-desc'>{lead.description}</p>
           <span class='read-link'>
-            Read the article
+            {t.read}
             <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
               <path d='M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
             </svg>
@@ -66,16 +105,16 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
   }
 
   <div class='index'>
-    <div class='filters' role='group' aria-label='Filter by topic'>
+    <div class='filters' role='group' aria-label={t.filter}>
       <button type='button' class='chip' aria-pressed='true' data-topic='all'>
-        All <span>{rest.length}</span>
+        {t.all} <span>{rest.length}</span>
       </button>
       {
         topics.map((t) => {
           const n = rest.filter((p) => p.data.category === t).length;
           return n > 0 && (
             <button type='button' class='chip' aria-pressed='false' data-topic={t}>
-              {t} <span>{n}</span>
+              {cat(t)} <span>{n}</span>
             </button>
           );
         })
@@ -86,18 +125,18 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
       {
         rest.map((post, i) => (
           <li class='row' data-topic={post.data.category}>
-            <a href={`/insights/${post.id}/`} class='row-link'>
+            <a href={href(post.id)} class='row-link'>
               <span class='row-num'>{String(i + 2).padStart(2, '0')}</span>
-              <span class='row-cat'>{post.data.category}</span>
+              <span class='row-cat'>{cat(post.data.category!)}</span>
               <span class='row-main'>
-                <span class='row-title'>{post.data.title}</span>
+                <span class='row-title'>{post.title}</span>
                 <span class='row-desc'>
-                  <span>{post.data.description}</span>
+                  <span>{post.description}</span>
                 </span>
               </span>
               <span class='row-meta'>
                 <time datetime={post.data.pubDate.toISOString()}>{fmt.format(post.data.pubDate)}</time>
-                <span>{readTime(post.body)} min</span>
+                <span>{readTime(post.body)} {t.min}</span>
               </span>
               <span class='row-arrow' aria-hidden='true'>
                 <svg width='16' height='16' viewBox='0 0 14 14' fill='none'>
@@ -110,7 +149,7 @@ const topics = [...new Set([lead, ...rest].map((p) => p.data.category!))];
       }
     </ol>
 
-    {!isPage && <a class='all-link' href='/insights/'>All articles</a>}
+    {!isPage && <a class='all-link' href={paths.insights[lang]}>{t.allArticles}</a>}
   </div>
 </section>
 

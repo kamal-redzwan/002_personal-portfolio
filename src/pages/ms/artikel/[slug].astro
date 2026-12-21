@@ -1,0 +1,32 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import MarkdownPostLayout from '../../../layouts/MarkdownPostLayout.astro';
+import { paths } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const translations = await getCollection('postsMsCollection');
+  return Promise.all(
+    translations.map(async (post) => ({
+      params: { slug: post.id },
+      props: { post, en: (await getEntry(post.data.en))! },
+    }))
+  );
+}
+
+const { post, en } = Astro.props;
+const { Content, headings } = await render(post);
+const readTime = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
+// title and description from the translation; dates, author and topic from the original
+const frontmatter = { ...en.data, title: post.data.title, description: post.data.description };
+---
+
+<MarkdownPostLayout
+  frontmatter={frontmatter}
+  id={post.id}
+  enId={en.id}
+  headings={headings}
+  readTime={readTime}
+  lang='ms'
+  alternate={paths.article('en', en.id)}>
+  <Content />
+</MarkdownPostLayout>

@@ -10,23 +10,83 @@ import { getCollection, getEntries } from 'astro:content';
 import { getImage, Image } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
 import CtaButton from '../components/CtaButton.astro';
+import { categoryLabel, paths, type Lang } from '../i18n';
 
 interface Props {
+  /* the English case study: images, links, dates and order come from it */
   project: CollectionEntry<'projectsCollection'>;
+  /* the Malay translation, on /ms/projek/ pages */
+  ms?: CollectionEntry<'projectsMsCollection'>;
 }
 
-const { project } = Astro.props;
-const p = project.data;
+const { project, ms } = Astro.props;
+const lang: Lang = ms ? 'ms' : 'en';
+const p = ms ? { ...project.data, ...ms.data } : project.data;
+const selfHref = ms ? paths.project('ms', ms.id) : paths.project('en', project.id);
+
+// the same case study in the other language, if translated
+const msEntries = await getCollection('projectsMsCollection');
+const msOf = (enId: string) => msEntries.find((m) => m.data.en.id === enId);
+const alternate = ms ? paths.project('en', project.id) : msOf(project.id) && paths.project('ms', msOf(project.id)!.id);
+
+const t = {
+  en: {
+    back: 'Selected work',
+    backHref: '/#work',
+    caseStudy: 'Case study',
+    concept: 'Concept',
+    year: 'Year',
+    role: 'Role',
+    live: 'Live site',
+    scope: 'Scope',
+    ctaTitle: 'Want a site like this?',
+    ctaSub: 'Let’s talk it through.',
+    reading: 'Related reading',
+    more: 'More work',
+    switchLabel: 'Baca dalam Bahasa Melayu',
+  },
+  ms: {
+    back: 'Hasil kerja',
+    backHref: '/ms/#hasil-kerja',
+    caseStudy: 'Kajian kes',
+    concept: 'Konsep',
+    year: 'Tahun',
+    role: 'Peranan',
+    live: 'Laman web',
+    scope: 'Skop',
+    ctaTitle: 'Mahu laman web seperti ini?',
+    ctaSub: 'Mari kita bincang.',
+    reading: 'Bacaan berkaitan',
+    more: 'Hasil kerja lain',
+    switchLabel: 'Read in English',
+  },
+}[lang];
 
 const pageTitle = `${p.seoTitle ?? p.title} — Kamal Redzwan`;
 
 // social previews need a plain JPEG at a predictable size
 const ogImage = await getImage({ src: p.cover, width: 1200, format: 'jpg' });
 
-const related = p.related.length ? await getEntries(p.related) : [];
-const others = (await getCollection('projectsCollection', ({ id }) => id !== project.id)).sort(
-  (a, b) => a.data.order - b.data.order
-);
+const enRelated = project.data.related.length ? await getEntries(project.data.related) : [];
+const msPosts = lang === 'ms' ? await getCollection('postsMsCollection') : [];
+const related = enRelated.map((a) => {
+  const tr = msPosts.find((m) => m.data.en.id === a.id);
+  return tr
+    ? { href: paths.article('ms', tr.id), category: categoryLabel.ms[a.data.category ?? ''] ?? a.data.category, title: tr.data.title, description: tr.data.description }
+    : { href: paths.article('en', a.id), category: a.data.category, title: a.data.title, description: a.data.description };
+});
+const others = (await getCollection('projectsCollection', ({ id }) => id !== project.id))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((o) => {
+    const tr = lang === 'ms' ? msOf(o.id) : undefined;
+    return {
+      href: tr ? paths.project('ms', tr.id) : paths.project('en', o.id),
+      title: tr?.data.title ?? o.data.title,
+      summary: tr?.data.summary ?? o.data.summary,
+      cover: o.data.cover,
+      tint: o.data.tint,
+    };
+  });
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,6 +95,7 @@ const jsonLd = {
   headline: p.seoTitle ?? p.title,
   description: p.summary,
   url: new URL(Astro.url.pathname, Astro.site).href,
+  inLanguage: lang === 'ms' ? 'ms-MY' : 'en-MY',
   image: new URL(ogImage.src, Astro.site).href,
   dateCreated: String(p.year),
   keywords: p.tags.join(', '),
@@ -45,42 +106,49 @@ const jsonLd = {
 const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---
 
-<BaseLayout pageTitle={pageTitle} description={p.summary} image={ogImage.src} imageAlt={p.coverAlt}>
+<BaseLayout
+  pageTitle={pageTitle}
+  description={p.summary}
+  image={ogImage.src}
+  imageAlt={p.coverAlt}
+  lang={lang}
+  alternates={alternate ? { [lang]: selfHref, [lang === 'en' ? 'ms' : 'en']: alternate } : undefined}>
   <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} slot='wide' />
 
   <article class='project' slot='wide'>
     <header class='p-head'>
-      <a class='back' href='/#work'>
+      <a class='back' href={t.backHref}>
         <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
           <path d='M12 7H2M2 7L6.5 2.5M2 7L6.5 11.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square' />
         </svg>
-        Selected work
+        {t.back}
       </a>
+      {alternate && <a class='lang-switch' href={alternate} hreflang={lang === 'en' ? 'ms' : 'en'}>{t.switchLabel}</a>}
 
       <p class='p-eyebrow'>
-        <span>Case study {p.number}</span>
-        {p.concept && <span class='pill'>Concept</span>}
+        <span>{t.caseStudy} {p.number}</span>
+        {p.concept && <span class='pill'>{t.concept}</span>}
       </p>
       <h1 class='p-title'>{p.title}</h1>
       <p class='p-lede'>{p.summary}</p>
 
       <dl class='p-facts'>
         <div>
-          <dt>Year</dt>
+          <dt>{t.year}</dt>
           <dd>{p.year}</dd>
         </div>
         <div>
-          <dt>Role</dt>
+          <dt>{t.role}</dt>
           <dd>{p.role}</dd>
         </div>
         <div>
-          <dt>Live site</dt>
+          <dt>{t.live}</dt>
           <dd>
             <a href={p.url} target='_blank' rel='noopener'>{host}</a>
           </dd>
         </div>
         <div>
-          <dt>Scope</dt>
+          <dt>{t.scope}</dt>
           <dd>{p.tags.join(', ')}</dd>
         </div>
       </dl>
@@ -94,23 +162,29 @@ const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
     <aside class='p-cta' aria-labelledby='p-cta-title'>
       <p id='p-cta-title' class='p-cta-title'>
-        Want a site like this?<br /><span>Let’s talk it through.</span>
+        {t.ctaTitle}<br /><span>{t.ctaSub}</span>
       </p>
-      <CtaButton />
+      {
+        lang === 'ms' ? (
+          <CtaButton href='/ms/#hubungi' label='Hubungi saya' event='Get in touch (project ms)' />
+        ) : (
+          <CtaButton event='Get in touch (project)' />
+        )
+      }
     </aside>
   </article>
 
   {
     related.length > 0 && (
       <section class='more' aria-labelledby='reading-title' slot='wide'>
-        <h2 id='reading-title' class='more-title'>Related reading</h2>
+        <h2 id='reading-title' class='more-title'>{t.reading}</h2>
         <ul role='list' class='reading-list'>
           {related.map((a) => (
             <li>
-              <a href={`/insights/${a.id}/`} class='reading-card'>
-                <span class='reading-cat'>{a.data.category}</span>
-                <span class='reading-name'>{a.data.title}</span>
-                <span class='reading-desc'>{a.data.description}</span>
+              <a href={a.href} class='reading-card'>
+                <span class='reading-cat'>{a.category}</span>
+                <span class='reading-name'>{a.title}</span>
+                <span class='reading-desc'>{a.description}</span>
               </a>
             </li>
           ))}
@@ -120,17 +194,17 @@ const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   }
 
   <section class='more' aria-labelledby='work-more-title' slot='wide'>
-    <h2 id='work-more-title' class='more-title'>More work</h2>
+    <h2 id='work-more-title' class='more-title'>{t.more}</h2>
     <ul role='list' class='work-list'>
       {
         others.map((o) => (
           <li>
-            <a href={`/projects/${o.id}/`} class='work-card'>
-              <span class='work-shot' style={`--tint: ${o.data.tint}`}>
-                <Image src={o.data.cover} alt='' widths={[480, 720]} sizes='(max-width: 760px) 100vw, 33vw' loading='lazy' />
+            <a href={o.href} class='work-card'>
+              <span class='work-shot' style={`--tint: ${o.tint}`}>
+                <Image src={o.cover} alt='' widths={[480, 720]} sizes='(max-width: 760px) 100vw, 33vw' loading='lazy' />
               </span>
-              <span class='work-name'>{o.data.title}</span>
-              <span class='reading-desc'>{o.data.summary}</span>
+              <span class='work-name'>{o.title}</span>
+              <span class='reading-desc'>{o.summary}</span>
             </a>
           </li>
         ))
@@ -149,6 +223,20 @@ const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     max-width: 62rem;
     padding-bottom: clamp(2.5rem, 5vw, 4rem);
     border-bottom: 1px solid var(--rule);
+  }
+
+  .lang-switch {
+    float: right;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .lang-switch:hover {
+    color: var(--ink);
   }
 
   .back {

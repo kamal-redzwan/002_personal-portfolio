@@ -3,6 +3,8 @@
  * Services: six bordered cards, each with a line illustration that comes to
  * life on hover, a number, a title and a short description.
  */
+import { services as servicePages, serviceHref } from '../data/services';
+
 const services = [
   {
     title: 'Company websites',
@@ -48,15 +50,20 @@ const services = [
 
   <ul class='svc-grid' role='list'>
     {
-      services.map((s, i) => (
+      services.map((s, i) => {
+        const page = servicePages.find((p) => p.icon === s.icon);
+        return (
         <li class='svc'>
           <canvas class='art' data-dither-icon={s.icon} aria-hidden='true' />
 
           <span class='svc-num'>{String(i + 1).padStart(2, '0')}</span>
-          <h3 class='svc-name'>{s.title}</h3>
+          <h3 class='svc-name'>
+            {page ? <a href={serviceHref(page, 'en')} class='svc-link'>{s.title}</a> : s.title}
+          </h3>
           <p class='svc-body'>{s.body}</p>
         </li>
-      ))
+        );
+      })
     }
   </ul>
 
@@ -112,6 +119,7 @@ const services = [
   }
 
   .svc {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: clamp(1.5rem, 2.5vw, 2.25rem);
@@ -151,6 +159,37 @@ const services = [
     font-weight: 500;
     line-height: 1.15;
     letter-spacing: -0.025em;
+  }
+
+  .svc-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  /* the whole card is clickable */
+  .svc-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .svc-link:focus-visible {
+    outline: none;
+  }
+
+  .svc:has(.svc-link:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) {
+    .svc:hover .svc-link {
+      text-decoration-color: currentColor;
+    }
   }
 
   .svc-body {

@@ -1,8 +1,10 @@
 ---
+import { langFromUrl, paths } from '../i18n';
 
+const lang = langFromUrl(Astro.url);
 ---
 
-<a href='/' class='logo' aria-label='Kamal Redzwan, home'>
+<a href={paths.home[lang]} class='logo' aria-label={lang === 'ms' ? 'Kamal Redzwan, laman utama' : 'Kamal Redzwan, home'}>
   <svg
     width='28'
     height='28'

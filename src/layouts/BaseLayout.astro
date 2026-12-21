@@ -3,6 +3,7 @@ import Header from '../components/Header.astro';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import WaveField from '../components/WaveField.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 
 interface Props {
   pageTitle: string;
@@ -15,6 +16,10 @@ interface Props {
   type?: 'website' | 'article';
   /* keep the page out of search results (404 etc.) */
   noindex?: boolean;
+  /* page language; Malay pages pass 'ms' */
+  lang?: 'en' | 'ms';
+  /* the same page in each language, for hreflang links, e.g. { en: '/services/x/', ms: '/ms/...' } */
+  alternates?: Partial<Record<'en' | 'ms', string>>;
 }
 
 const {
@@ -24,6 +29,8 @@ const {
   imageAlt = 'Kamal Redzwan — Web design studio, Ampang',
   type = 'website',
   noindex = false,
+  lang = 'en',
+  alternates,
 } = Astro.props;
 
 // canonical drops query strings and always uses the production domain
@@ -31,7 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 ---
 
-<html lang='en'>
+<html lang={lang}>
   <head>
     <meta charset='utf-8' />
     <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
@@ -49,6 +56,13 @@ const imageUrl = new URL(image, Astro.site).href;
     <meta name='description' content={description} />
     {noindex ? <meta name='robots' content='noindex, follow' /> : <link rel='canonical' href={canonical} />}
     <link rel='sitemap' href='/sitemap-index.xml' />
+    {
+      alternates &&
+        Object.entries(alternates).map(([l, path]) => (
+          <link rel='alternate' hreflang={l} href={new URL(path, Astro.site).href} />
+        ))
+    }
+    {alternates?.en && <link rel='alternate' hreflang='x-default' href={new URL(alternates.en, Astro.site).href} />}
 
     <meta property='og:type' content={type} />
     <meta property='og:site_name' content='Kamal Redzwan' />
@@ -65,7 +79,7 @@ const imageUrl = new URL(image, Astro.site).href;
       )
     }
     <meta property='og:image:alt' content={imageAlt} />
-    <meta property='og:locale' content='en_MY' />
+    <meta property='og:locale' content={lang === 'ms' ? 'ms_MY' : 'en_MY'} />
 
     <meta name='twitter:card' content='summary_large_image' />
     <meta name='twitter:title' content={pageTitle} />
@@ -78,6 +92,7 @@ const imageUrl = new URL(image, Astro.site).href;
       defer
       src='https://cloud.umami.is/script.js'
       data-website-id='62768440-dc7f-4e3d-8a8f-0d58c8387608'
+      data-domains='kamalredzwan.com'
     ></script>
   </head>
   <body>
@@ -88,5 +103,6 @@ const imageUrl = new URL(image, Astro.site).href;
     </main>
     <WaveField />
     <Footer />
+    <WhatsAppFloat lang={lang} />
   </body>
 </html>

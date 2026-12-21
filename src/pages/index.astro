@@ -32,7 +32,8 @@ const jsonLd = {
     {
       '@type': 'ProfessionalService',
       '@id': `${site}#studio`,
-      name: 'Kamal Redzwan',
+      name: 'Kamal Redzwan Studio',
+      legalName: 'Kamal Redzwan Studio',
       description,
       url: site,
       logo: new URL('/logo.png', site).href,
@@ -77,7 +78,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout pageTitle={pageTitle} description={description}>
+<BaseLayout pageTitle={pageTitle} description={description} alternates={{ en: '/', ms: '/ms/' }}>
   <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} slot='wide' />
   <Hero slot='wide' />
   <Services slot='wide' />

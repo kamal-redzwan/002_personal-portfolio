@@ -1,0 +1,21 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+
+export async function getStaticPaths() {
+  const translations = await getCollection('projectsMsCollection');
+  return Promise.all(
+    translations.map(async (ms) => ({
+      params: { slug: ms.id },
+      props: { ms, project: (await getEntry(ms.data.en))! },
+    }))
+  );
+}
+
+const { ms, project } = Astro.props;
+const { Content } = await render(ms);
+---
+
+<ProjectLayout project={project} ms={ms}>
+  <Content />
+</ProjectLayout>

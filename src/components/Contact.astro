@@ -1,67 +1,155 @@
 ---
 /*
- * Contact: the target of every "Get in touch" button.
- * Left: heading, direct channels and what happens next.
- * Right: a short brief form. The site is static, so on submit the form opens
- * the visitor's email app (or WhatsApp) with the brief already written.
- *
+ * Contact: the target of every "Get in touch" button, in English or Malay
+ * (from the page address). Left: heading, direct channels and what happens
+ * next. Right: a short brief form. With a Web3Forms access key set, "Send"
+ * posts the brief straight to the studio inbox. Without one (or if the
+ * request fails), it falls back to opening the visitor's email app with the
+ * brief written. "Send on WhatsApp" always opens WhatsApp with the brief written.
+ * Option values stay in English so every enquiry reads the same in the inbox.
  */
+import { langFromUrl } from '../i18n';
+
+interface Props {
+  /* section id, the target of the page's contact links */
+  id?: string;
+}
+
 const EMAIL = 'hey@kamalredzwan.com';
 const WHATSAPP = '60176685658'; // country code + number, digits only
+/* Web3Forms access key: public by design, it only lets the form deliver to
+   the inbox it was created for. Get one at web3forms.com, then paste it here. */
+const WEB3FORMS_KEY = '75c6338f-81c4-485e-927d-ded8cd8aebd0';
+
+const lang = langFromUrl(Astro.url);
+const { id = lang === 'ms' ? 'hubungi' : 'contact' } = Astro.props;
 
 const types = [
-  'Company website',
-  'Redesign',
-  'Landing page',
-  'Portfolio',
-  'Product or startup site',
-  'Care plan',
-  'Not sure yet',
+  { value: 'Company website', ms: 'Laman web syarikat' },
+  { value: 'Redesign', ms: 'Reka semula' },
+  { value: 'Landing page', ms: 'Landing page' },
+  { value: 'Portfolio', ms: 'Portfolio' },
+  { value: 'Product or startup site', ms: 'Laman produk atau startup' },
+  { value: 'Care plan', ms: 'Pelan penjagaan' },
+  { value: 'Not sure yet', ms: 'Belum pasti' },
 ];
 
-const budgets = ['Under RM 3k', 'RM 3k to 8k', 'RM 8k to 15k', 'RM 15k and above', 'Not sure'];
-
-const steps = [
-  'I reply within one working day, usually sooner.',
-  'We have a short call about your business and goals.',
-  'You get a written proposal with a fixed price and timeline.',
+const budgets = [
+  { value: 'Under RM 3k', ms: 'Bawah RM 3k' },
+  { value: 'RM 3k to 8k', ms: 'RM 3k hingga 8k' },
+  { value: 'RM 8k to 15k', ms: 'RM 8k hingga 15k' },
+  { value: 'RM 15k and above', ms: 'RM 15k ke atas' },
+  { value: 'Not sure', ms: 'Belum pasti' },
 ];
 
-const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.");
+const t = {
+  en: {
+    eyebrow: 'Contact',
+    title: 'Tell me about your project',
+    intro:
+      "A few lines are enough. Tell me what the business does and what the site should achieve, and I'll reply with honest next steps, even if that means you don't need me.",
+    email: 'Email',
+    chat: 'Start a chat',
+    studio: 'Studio',
+    studioText: 'Ampang, Selangor · working with clients across Malaysia',
+    next: 'What happens next',
+    steps: [
+      'I reply within one working day, usually sooner.',
+      'We have a short call about your business and goals.',
+      'You get a written proposal with a fixed price and timeline.',
+    ],
+    name: 'Your name',
+    business: 'Business name',
+    reply: 'Email or WhatsApp number',
+    need: 'What do you need?',
+    budget: 'Rough budget',
+    message: 'About the project',
+    placeholder: 'What does your business do, and what should the website help with?',
+    error: 'Please add your name, a way to reply, and a few lines about the project.',
+    send: 'Send',
+    sendEmail: 'Send by email',
+    sendWa: 'Send on WhatsApp',
+    noteKey: 'Sends straight to my inbox. WhatsApp opens the app with your message ready.',
+    noteNoKey: 'Opens your email or WhatsApp app with the message ready to send.',
+    waText: "Hi Kamal, I'd like to talk about a website.",
+    // used by the script
+    sending: 'Sending…',
+    thanks: "Thanks, {name}. Your message is in. I'll reply within one working day.",
+    failed: "That didn't send. Your email app will open with the message ready instead.",
+    subject: 'Website enquiry from {who}',
+  },
+  ms: {
+    eyebrow: 'Hubungi',
+    title: 'Ceritakan tentang projek anda',
+    intro:
+      'Beberapa baris sudah cukup. Beritahu apa yang perniagaan anda buat dan apa yang laman web perlu capai, dan saya akan balas dengan langkah seterusnya secara jujur, walaupun jawapannya anda tidak perlukan saya.',
+    email: 'E-mel',
+    chat: 'Mula berbual',
+    studio: 'Studio',
+    studioText: 'Ampang, Selangor · bekerja dengan pelanggan di seluruh Malaysia',
+    next: 'Apa yang berlaku seterusnya',
+    steps: [
+      'Saya balas dalam satu hari bekerja, selalunya lebih cepat.',
+      'Kita berbual sekejap tentang perniagaan dan matlamat anda.',
+      'Anda terima cadangan bertulis dengan harga tetap dan jadual.',
+    ],
+    name: 'Nama anda',
+    business: 'Nama perniagaan',
+    reply: 'E-mel atau nombor WhatsApp',
+    need: 'Apa yang anda perlukan?',
+    budget: 'Anggaran bajet',
+    message: 'Tentang projek',
+    placeholder: 'Apa yang perniagaan anda buat, dan apa yang laman web perlu bantu?',
+    error: 'Sila isi nama, cara untuk saya membalas, dan beberapa baris tentang projek.',
+    send: 'Hantar',
+    sendEmail: 'Hantar melalui e-mel',
+    sendWa: 'Hantar melalui WhatsApp',
+    noteKey: 'Terus ke peti masuk saya. WhatsApp akan buka aplikasi dengan mesej anda sedia dihantar.',
+    noteNoKey: 'Membuka aplikasi e-mel atau WhatsApp anda dengan mesej sedia dihantar.',
+    waText: 'Hi Kamal, saya nak tanya tentang laman web.',
+    sending: 'Menghantar…',
+    thanks: 'Terima kasih, {name}. Mesej anda sudah diterima. Saya akan balas dalam satu hari bekerja.',
+    failed: 'Mesej tidak berjaya dihantar. Aplikasi e-mel anda akan dibuka dengan mesej yang sama.',
+    subject: 'Pertanyaan laman web daripada {who} (BM)',
+  },
+}[lang];
+
+const scriptText = JSON.stringify({ send: t.send, sending: t.sending, thanks: t.thanks, failed: t.failed, subject: t.subject });
+const waText = encodeURIComponent(t.waText);
 ---
 
-<section id='contact' class='contact' aria-labelledby='contact-title'>
+<section id={id} class='contact' aria-labelledby='contact-title' data-wa-hide>
   <div class='c-info'>
-    <p class='c-eyebrow'>Contact</p>
-    <h2 id='contact-title' class='c-title'>Tell me about your project</h2>
-    <p class='c-intro'>
-      A few lines are enough. Tell me what the business does and what the site
-      should achieve, and I'll reply with honest next steps, even if that means
-      you don't need me.
-    </p>
+    <p class='c-eyebrow'>{t.eyebrow}</p>
+    <h2 id='contact-title' class='c-title'>{t.title}</h2>
+    <p class='c-intro'>{t.intro}</p>
 
     <ul class='c-channels' role='list'>
       <li>
-        <span class='c-label'>Email</span>
-        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <span class='c-label'>{t.email}</span>
+        <a href={`mailto:${EMAIL}`} data-umami-event='Email link (contact)'>{EMAIL}</a>
       </li>
       <li>
         <span class='c-label'>WhatsApp</span>
-        <a href={`https://wa.me/${WHATSAPP}?text=${waText}`} target='_blank' rel='noopener'>
-          Start a chat
+        <a
+          href={`https://wa.me/${WHATSAPP}?text=${waText}`}
+          target='_blank'
+          rel='noopener'
+          data-umami-event='WhatsApp link (contact)'>
+          {t.chat}
         </a>
       </li>
       <li>
-        <span class='c-label'>Studio</span>
-        <span>Ampang, Selangor · working with clients across Malaysia</span>
+        <span class='c-label'>{t.studio}</span>
+        <span>{t.studioText}</span>
       </li>
     </ul>
 
     <div class='c-next'>
-      <p class='c-label'>What happens next</p>
+      <p class='c-label'>{t.next}</p>
       <ol role='list'>
         {
-          steps.map((s, i) => (
+          t.steps.map((s, i) => (
             <li>
               <span class='c-num'>{String(i + 1).padStart(2, '0')}</span>
               <span>{s}</span>
@@ -72,31 +160,34 @@ const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.")
     </div>
   </div>
 
-  <form class='c-form' data-email={EMAIL} data-wa={WHATSAPP} novalidate>
+  <form class='c-form' data-email={EMAIL} data-wa={WHATSAPP} data-key={WEB3FORMS_KEY} data-text={scriptText} novalidate>
+    <!-- spam trap: people never see or fill this -->
+    <input type='checkbox' name='botcheck' class='c-trap' tabindex='-1' autocomplete='off' aria-hidden='true' />
+
     <div class='row two'>
       <label class='field'>
-        <span>Your name</span>
+        <span>{t.name}</span>
         <input name='name' type='text' autocomplete='name' required />
       </label>
       <label class='field'>
-        <span>Business name</span>
+        <span>{t.business}</span>
         <input name='business' type='text' autocomplete='organization' />
       </label>
     </div>
 
     <label class='field'>
-      <span>Email or WhatsApp number</span>
+      <span>{t.reply}</span>
       <input name='reply' type='text' autocomplete='email' required />
     </label>
 
     <fieldset class='field'>
-      <legend>What do you need?</legend>
+      <legend>{t.need}</legend>
       <div class='chips'>
         {
-          types.map((t) => (
+          types.map((o) => (
             <label class='chip'>
-              <input type='checkbox' name='type' value={t} />
-              <span>{t}</span>
+              <input type='checkbox' name='type' value={o.value} />
+              <span>{lang === 'ms' ? o.ms : o.value}</span>
             </label>
           ))
         }
@@ -104,13 +195,13 @@ const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.")
     </fieldset>
 
     <fieldset class='field'>
-      <legend>Rough budget</legend>
+      <legend>{t.budget}</legend>
       <div class='chips'>
         {
-          budgets.map((b) => (
+          budgets.map((o) => (
             <label class='chip'>
-              <input type='radio' name='budget' value={b} />
-              <span>{b}</span>
+              <input type='radio' name='budget' value={o.value} />
+              <span>{lang === 'ms' ? o.ms : o.value}</span>
             </label>
           ))
         }
@@ -118,34 +209,39 @@ const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.")
     </fieldset>
 
     <label class='field'>
-      <span>About the project</span>
-      <textarea
-        name='message'
-        rows='5'
-        placeholder='What does your business do, and what should the website help with?'
-        required></textarea>
+      <span>{t.message}</span>
+      <textarea name='message' rows='5' placeholder={t.placeholder} required></textarea>
     </label>
 
-    <p class='c-error' role='alert' hidden>Please add your name, a way to reply, and a few lines about the project.</p>
+    <p class='c-error' role='alert' hidden>{t.error}</p>
 
     <div class='c-actions'>
       <button type='submit' class='c-submit' data-via='email'>
-        Send by email
+        <span data-submit-label>{WEB3FORMS_KEY ? t.send : t.sendEmail}</span>
         <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
           <path d='M3.5 10.5L10.5 3.5M10.5 3.5H4.5M10.5 3.5V9.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='square'></path>
         </svg>
       </button>
-      <button type='submit' class='c-alt' data-via='whatsapp'>Send on WhatsApp</button>
+      <button type='submit' class='c-alt' data-via='whatsapp'>{t.sendWa}</button>
     </div>
-    <p class='c-note'>Opens your email or WhatsApp app with the message ready to send.</p>
+    <p class='c-note'>{WEB3FORMS_KEY ? t.noteKey : t.noteNoKey}</p>
+    <p class='c-status' role='status' tabindex='-1' hidden></p>
   </form>
 </section>
 
 <script>
+  type Umami = { track: (event: string) => void };
+  const track = (event: string) => (window as Window & { umami?: Umami }).umami?.track(event);
+
   document.querySelectorAll<HTMLFormElement>('.c-form').forEach((form) => {
     const error = form.querySelector<HTMLElement>('.c-error')!;
+    const status = form.querySelector<HTMLElement>('.c-status')!;
+    const submit = form.querySelector<HTMLButtonElement>('.c-submit')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const key = form.dataset.key;
+    const text = JSON.parse(form.dataset.text ?? '{}') as Record<string, string>;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
       const data = new FormData(form);
@@ -157,23 +253,71 @@ const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.")
         return;
       }
       error.hidden = true;
+      if (data.get('botcheck')) return;
 
+      const needs = data.getAll('type').join(', ');
       const lines = [
         `Name: ${get('name')}`,
         get('business') && `Business: ${get('business')}`,
         `Reply to: ${get('reply')}`,
-        data.getAll('type').length && `Needs: ${data.getAll('type').join(', ')}`,
+        needs && `Needs: ${needs}`,
         get('budget') && `Budget: ${get('budget')}`,
         '',
         get('message'),
       ].filter((l): l is string => typeof l === 'string');
       const body = lines.join('\n');
+      const subject = text.subject.replace('{who}', get('business') || get('name'));
+      const openEmailApp = () => {
+        window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      };
 
       if (submitter?.dataset.via === 'whatsapp') {
+        track('Contact form (WhatsApp)');
         window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
-      } else {
-        const subject = `Website enquiry from ${get('business') || get('name')}`;
-        window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+
+      if (!key) {
+        track('Contact form (email app)');
+        openEmailApp();
+        return;
+      }
+
+      submit.disabled = true;
+      submitLabel.textContent = text.sending;
+      status.hidden = true;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: key,
+            subject,
+            from_name: 'kamalredzwan.com',
+            name: get('name'),
+            business: get('business'),
+            reply_to: get('reply'),
+            needs,
+            budget: get('budget'),
+            message: get('message'),
+          }),
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || !result.success) throw new Error(result.message || res.statusText);
+
+        track('Contact form sent');
+        form.reset();
+        status.textContent = text.thanks.replace('{name}', get('name').split(' ')[0]);
+        status.hidden = false;
+        status.focus();
+      } catch {
+        track('Contact form failed');
+        status.textContent = text.failed;
+        status.hidden = false;
+        openEmailApp();
+      } finally {
+        submit.disabled = false;
+        submitLabel.textContent = text.send;
       }
     });
   });
@@ -422,6 +566,26 @@ const waText = encodeURIComponent("Hi Kamal, I'd like to talk about a website.")
     font-size: 0.9375rem;
     font-weight: 500;
     cursor: pointer;
+  }
+
+  .c-trap {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .c-status {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--ink);
+    line-height: 1.45;
+  }
+
+  .c-status:focus {
+    outline: none;
+  }
+
+  .c-submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
   }
 
   .c-note {
